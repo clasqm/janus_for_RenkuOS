@@ -1,8 +1,8 @@
 /**
  * @file janus_gui.h
- * @brief Native C++/Qt6 Desktop GUI Header for Janus Duplicate Photo Finder.
- * Full Feature Restoration: Filepath display, individual Link/Delete/Set-Master card buttons,
- * and group Link All / Delete All row header buttons.
+ * @brief Native C++/Qt6 Desktop GUI Header for Janus Duplicate Photo Finder (v0.5.0).
+ * Features automatic System Language detection, Multilingual UI with tooltips (EN, IT, ES, FR, DE),
+ * MenuBar (Settings -> Language, ? -> About dialog), and QSettings persistence.
  */
 
 #ifndef JANUS_GUI_H
@@ -27,8 +27,39 @@
 #include <QGroupBox>
 #include <QThread>
 #include <QTimer>
+#include <QMenuBar>
+#include <QMenu>
+#include <QAction>
+#include <QDialog>
+#include <QComboBox>
+#include <QLocale>
+#include <QSettings>
 #include <atomic>
 #include <mutex>
+#include <map>
+#include <string>
+
+enum class JanusLang {
+    System,
+    English,
+    Italian,
+    Spanish,
+    French,
+    German
+};
+
+class Janusi18n {
+public:
+    static JanusLang current_lang;
+    static bool use_system_lang;
+
+    static void init();
+    static void set_language(JanusLang lang, bool use_system);
+    static JanusLang get_effective_language();
+
+    static QString tr(const QString &key);
+    static QString tooltip(const QString &key);
+};
 
 class ScanWorkerThread : public QThread {
     Q_OBJECT
@@ -46,6 +77,15 @@ protected:
         };
         result = janus_scan_execute(config);
     }
+};
+
+class LanguageDialogC : public QDialog {
+    Q_OBJECT
+public:
+    QCheckBox *chk_use_system;
+    QComboBox *combo_lang;
+
+    explicit LanguageDialogC(QWidget *parent = nullptr);
 };
 
 class PhotoCardWidgetC : public QFrame {
@@ -69,6 +109,7 @@ public:
     bool is_card_selected() const;
     void set_selected(bool sel);
     void load_thumbnail_lazy();
+    void retranslate_ui();
 
 signals:
     void linkClicked(size_t index);
@@ -86,11 +127,15 @@ public:
     std::vector<PhotoCardWidgetC*> card_widgets;
     QWidget *cards_container = nullptr;
     QHBoxLayout *cards_layout = nullptr;
+    QLabel *lbl_title = nullptr;
+    QPushButton *btn_link_all = nullptr;
+    QPushButton *btn_del_all = nullptr;
 
     DuplicateGroupRowWidgetC(const JanusDuplicateGroup &grp, QWidget *parent = nullptr);
     int select_same_filename_duplicates();
     void set_all_selection(bool selected);
     void rebuild_cards();
+    void retranslate_ui();
 
 private slots:
     void on_card_link(size_t index);
@@ -119,6 +164,9 @@ private slots:
     void deselect_all();
     void batch_link_selected();
     void batch_delete_selected();
+    void show_language_dialog();
+    void show_about_dialog();
+    void retranslate_ui();
 
 private:
     std::vector<std::string> selected_dirs;
@@ -126,14 +174,31 @@ private:
     ScanWorkerThread *scan_thread = nullptr;
     QTimer *ui_timer = nullptr;
 
+    QMenuBar *menu_bar = nullptr;
+    QMenu *menu_settings = nullptr;
+    QMenu *menu_help = nullptr;
+    QAction *act_language = nullptr;
+    QAction *act_about = nullptr;
+
+    QGroupBox *ctrl_box;
     QLabel *lbl_directories;
+    QPushButton *btn_add_dir;
+    QPushButton *btn_clear_dirs;
     QRadioButton *rad_exact;
     QRadioButton *rad_perceptual;
     QSlider *slider_threshold;
     QPushButton *btn_start;
     QPushButton *btn_stop;
     QProgressBar *progress_bar;
+
+    QGroupBox *filter_box;
+    QPushButton *btn_smart;
+    QPushButton *btn_select_all;
+    QPushButton *btn_deselect_all;
     QLabel *lbl_stats;
+    QPushButton *btn_batch_link;
+    QPushButton *btn_batch_del;
+
     QScrollArea *scroll_area = nullptr;
     QVBoxLayout *rows_layout;
     std::vector<DuplicateGroupRowWidgetC*> row_widgets;

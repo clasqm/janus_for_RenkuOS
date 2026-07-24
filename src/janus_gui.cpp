@@ -1,7 +1,8 @@
 /**
  * @file janus_gui.cpp
- * @brief Native C++/Qt6 Desktop GUI Implementation for Janus with Full UI Feature Restoration.
- * Includes filepath display, card action buttons (Link, Delete, Set-Master), and group action buttons.
+ * @brief Native C++/Qt6 Desktop GUI Implementation for Janus (v0.5.0).
+ * Full i18n multilingua system (EN, IT, ES, FR, DE) with System Language auto-detection,
+ * MenuBar (Settings -> Language, ? -> About dialog), tooltips, and QSettings persistence.
  */
 
 #include "janus_gui.h"
@@ -13,7 +14,323 @@
 #include <QTimer>
 #include <QCoreApplication>
 #include <QScrollBar>
+#include <QDesktopServices>
+#include <QUrl>
 #include <algorithm>
+
+/* --- Janusi18n Multilingual System --- */
+JanusLang Janusi18n::current_lang = JanusLang::English;
+bool Janusi18n::use_system_lang = true;
+
+void Janusi18n::init() {
+    QSettings settings("LeonardoCorato", "JanusPhotoFinder");
+    use_system_lang = settings.value("use_system_lang", true).toBool();
+    int lang_idx = settings.value("language", (int)JanusLang::English).toInt();
+    current_lang = (JanusLang)lang_idx;
+}
+
+JanusLang Janusi18n::get_effective_language() {
+    if (use_system_lang) {
+        QLocale sys = QLocale::system();
+        switch (sys.language()) {
+            case QLocale::Italian: return JanusLang::Italian;
+            case QLocale::Spanish: return JanusLang::Spanish;
+            case QLocale::French: return JanusLang::French;
+            case QLocale::German: return JanusLang::German;
+            default: return JanusLang::English;
+        }
+    }
+    return current_lang;
+}
+
+void Janusi18n::set_language(JanusLang lang, bool use_system) {
+    current_lang = lang;
+    use_system_lang = use_system;
+
+    QSettings settings("LeonardoCorato", "JanusPhotoFinder");
+    settings.setValue("use_system_lang", use_system);
+    settings.setValue("language", (int)lang);
+}
+
+QString Janusi18n::tr(const QString &key) {
+    JanusLang lang = get_effective_language();
+
+    static const std::map<QString, std::map<JanusLang, QString>> dict = {
+        {"CFG_TITLE", {
+            {JanusLang::English, "C++ Native Scan Configuration"},
+            {JanusLang::Italian, "Configurazione Scansione Nativa C++"},
+            {JanusLang::Spanish, "Configuración de Escaneo C++"},
+            {JanusLang::French, "Configuration del Scan C++"},
+            {JanusLang::German, "C++ Scan-Konfiguration"}
+        }},
+        {"ADD_DIR", {
+            {JanusLang::English, "📁 Add Folder..."},
+            {JanusLang::Italian, "📁 Aggiungi Cartella..."},
+            {JanusLang::Spanish, "📁 Añadir Carpeta..."},
+            {JanusLang::French, "📁 Ajouter un Dossier..."},
+            {JanusLang::German, "📁 Ordner Hinzufügen..."}
+        }},
+        {"CLEAR_DIRS", {
+            {JanusLang::English, "Clear"},
+            {JanusLang::Italian, "Pulisci"},
+            {JanusLang::Spanish, "Limpiar"},
+            {JanusLang::French, "Effacer"},
+            {JanusLang::German, "Bereinigen"}
+        }},
+        {"NO_DIR", {
+            {JanusLang::English, "No folder selected"},
+            {JanusLang::Italian, "Nessuna cartella selezionata"},
+            {JanusLang::Spanish, "Ninguna carpeta seleccionada"},
+            {JanusLang::French, "Aucun dossier sélectionné"},
+            {JanusLang::German, "Kein Ordner ausgewählt"}
+        }},
+        {"MODE_EXACT", {
+            {JanusLang::English, "Exact Duplicates (Bit-by-Bit / SHA-256 in C++)"},
+            {JanusLang::Italian, "Duplicati Esatti (Bit-per-Bit / SHA-256 in C++)"},
+            {JanusLang::Spanish, "Duplicados Exactos (Bit por Bit / SHA-256 en C++)"},
+            {JanusLang::French, "Doublons Exacts (Bit à Bit / SHA-256 en C++)"},
+            {JanusLang::German, "Exakte Duplikate (Bit-für-Bit / SHA-256 in C++)"}
+        }},
+        {"MODE_PERCEPTUAL", {
+            {JanusLang::English, "Visual Duplicates (dHash SIMD - Same photo, different resolution/format)"},
+            {JanusLang::Italian, "Duplicati Visivi (dHash SIMD - Stessa foto, diversi formati/risoluzioni)"},
+            {JanusLang::Spanish, "Duplicados Visuales (dHash SIMD - Misma foto, diferente formato)"},
+            {JanusLang::French, "Doublons Visuels (dHash SIMD - Même photo, formats différents)"},
+            {JanusLang::German, "Visuelle Duplikate (dHash SIMD - Gleiches Foto, verschiedene Formate)"}
+        }},
+        {"BTN_START", {
+            {JanusLang::English, "▶ START SCAN"},
+            {JanusLang::Italian, "▶ AVVIA SCANSIONE"},
+            {JanusLang::Spanish, "▶ INICIAR ESCANEO"},
+            {JanusLang::French, "▶ LANCER LE SCAN"},
+            {JanusLang::German, "▶ SCAN STARTEN"}
+        }},
+        {"BTN_STOP", {
+            {JanusLang::English, "⏹ Cancel"},
+            {JanusLang::Italian, "⏹ Annulla"},
+            {JanusLang::Spanish, "⏹ Cancelar"},
+            {JanusLang::French, "⏹ Annuler"},
+            {JanusLang::German, "⏹ Abbrechen"}
+        }},
+        {"SMART_SELECT", {
+            {JanusLang::English, "🎯 SELECT SAME FILENAME ONLY"},
+            {JanusLang::Italian, "🎯 SELEZIONA SOLO STESSO NOME FILE"},
+            {JanusLang::Spanish, "🎯 SELECCIONAR SOLO MISMO NOMBRE"},
+            {JanusLang::French, "🎯 SÉLECTIONNER MÊME NOM DE FICHIER"},
+            {JanusLang::German, "🎯 NUR GLEICHEN DATEINAMEN WÄHLEN"}
+        }},
+        {"SELECT_ALL", {
+            {JanusLang::English, "☑ Select All Duplicates"},
+            {JanusLang::Italian, "☑ Seleziona Tutti i Duplicati"},
+            {JanusLang::Spanish, "☑ Seleccionar Todos los Duplicados"},
+            {JanusLang::French, "☑ Sélectionner Tous les Doublons"},
+            {JanusLang::German, "☑ Alle Duplikate Auswählen"}
+        }},
+        {"DESELECT_ALL", {
+            {JanusLang::English, "☐ Deselect All"},
+            {JanusLang::Italian, "☐ Deseleziona Tutti"},
+            {JanusLang::Spanish, "☐ Deseleccionar Todo"},
+            {JanusLang::French, "☐ Tout Désélectionner"},
+            {JanusLang::German, "☐ Alle Abwählen"}
+        }},
+        {"LINK_SELECTED", {
+            {JanusLang::English, "🔗 Link Selected"},
+            {JanusLang::Italian, "🔗 Link a Selezionati"},
+            {JanusLang::Spanish, "🔗 Enlazar Seleccionados"},
+            {JanusLang::French, "🔗 Lier Sélectionnés"},
+            {JanusLang::German, "🔗 Gewählte Verknüpfen"}
+        }},
+        {"DELETE_SELECTED", {
+            {JanusLang::English, "🗑️ Delete Selected"},
+            {JanusLang::Italian, "🗑️ Elimina Selezionati"},
+            {JanusLang::Spanish, "🗑️ Eliminar Seleccionados"},
+            {JanusLang::French, "🗑️ Supprimer Sélectionnés"},
+            {JanusLang::German, "🗑️ Gewählte Löschen"}
+        }},
+        {"MENU_SETTINGS", {
+            {JanusLang::English, "Settings"},
+            {JanusLang::Italian, "Impostazioni"},
+            {JanusLang::Spanish, "Configuración"},
+            {JanusLang::French, "Paramètres"},
+            {JanusLang::German, "Einstellungen"}
+        }},
+        {"MENU_LANGUAGE", {
+            {JanusLang::English, "Language..."},
+            {JanusLang::Italian, "Lingua..."},
+            {JanusLang::Spanish, "Idioma..."},
+            {JanusLang::French, "Langue..."},
+            {JanusLang::German, "Sprache..."}
+        }},
+        {"MENU_HELP", {
+            {JanusLang::English, "?"},
+            {JanusLang::Italian, "?"},
+            {JanusLang::Spanish, "?"},
+            {JanusLang::French, "?"},
+            {JanusLang::German, "?"}
+        }},
+        {"MENU_ABOUT", {
+            {JanusLang::English, "About Janus..."},
+            {JanusLang::Italian, "Informazioni su Janus..."},
+            {JanusLang::Spanish, "Acerca de Janus..."},
+            {JanusLang::French, "À propos de Janus..."},
+            {JanusLang::German, "Über Janus..."}
+        }},
+        {"BTN_ROW_LINK_ALL", {
+            {JanusLang::English, "Create Links for All Duplicates"},
+            {JanusLang::Italian, "Crea Link a Tutti i Duplicati"},
+            {JanusLang::Spanish, "Crear Enlaces a Todos los Duplicados"},
+            {JanusLang::French, "Créer des Liens pour Tous les Doublons"},
+            {JanusLang::German, "Links für Alle Duplikate Erstellen"}
+        }},
+        {"BTN_ROW_DEL_ALL", {
+            {JanusLang::English, "Delete All Duplicates"},
+            {JanusLang::Italian, "Elimina Tutti i Duplicati"},
+            {JanusLang::Spanish, "Eliminar Todos los Duplicados"},
+            {JanusLang::French, "Supprimer Tous les Doublons"},
+            {JanusLang::German, "Alle Duplikate Löschen"}
+        }},
+        {"BTN_CARD_LINK", {
+            {JanusLang::English, "Link"},
+            {JanusLang::Italian, "Link"},
+            {JanusLang::Spanish, "Enlazar"},
+            {JanusLang::French, "Lier"},
+            {JanusLang::German, "Verknüpfen"}
+        }},
+        {"BTN_CARD_DEL", {
+            {JanusLang::English, "Delete"},
+            {JanusLang::Italian, "Elimina"},
+            {JanusLang::Spanish, "Eliminar"},
+            {JanusLang::French, "Supprimer"},
+            {JanusLang::German, "Löschen"}
+        }},
+        {"BTN_CARD_MASTER", {
+            {JanusLang::English, "Set Master"},
+            {JanusLang::Italian, "Imposta Master"},
+            {JanusLang::Spanish, "Establecer Master"},
+            {JanusLang::French, "Définir Master"},
+            {JanusLang::German, "Als Master Setzen"}
+        }},
+        {"MASTER_FOOTER", {
+            {JanusLang::English, "👑 Preferred Master Photo"},
+            {JanusLang::Italian, "👑 Foto Master Preferita"},
+            {JanusLang::Spanish, "👑 Foto Master Preferida"},
+            {JanusLang::French, "👑 Photo Master Préférée"},
+            {JanusLang::German, "👑 Bevorzugtes Master-Foto"}
+        }},
+        {"FILTER_GROUP_BOX", {
+            {JanusLang::English, "🔍 Smart Selection & Batch Actions"},
+            {JanusLang::Italian, "🔍 Selezione Intelligente & Azioni di Massa"},
+            {JanusLang::Spanish, "🔍 Selección Inteligente y Acciones Masivas"},
+            {JanusLang::French, "🔍 Sélection Intelligente et Actions Groupées"},
+            {JanusLang::German, "🔍 Intelligente Auswahl & Stapelaktionen"}
+        }}
+    };
+
+    auto it = dict.find(key);
+    if (it != dict.end()) {
+        auto lang_it = it->second.find(lang);
+        if (lang_it != it->second.end()) return lang_it->second;
+        auto en_it = it->second.find(JanusLang::English);
+        if (en_it != it->second.end()) return en_it->second;
+    }
+    return key;
+}
+
+QString Janusi18n::tooltip(const QString &key) {
+    JanusLang lang = get_effective_language();
+
+    static const std::map<QString, std::map<JanusLang, QString>> dict = {
+        {"ADD_DIR", {
+            {JanusLang::English, "Select target directory to scan for duplicate photos"},
+            {JanusLang::Italian, "Seleziona la cartella da analizzare alla ricerca di foto duplicate"},
+            {JanusLang::Spanish, "Seleccionar carpeta de destino para buscar fotos duplicadas"},
+            {JanusLang::French, "Sélectionner le dossier cible pour chercher les doublons"},
+            {JanusLang::German, "Zielordner zum Scannen nach duplizierten Fotos auswählen"}
+        }},
+        {"CARD_LINK", {
+            {JanusLang::English, "Convert this duplicate file into a hard link pointing to the Master photo"},
+            {JanusLang::Italian, "Trasforma questo file duplicato in un Hard Link al file Master"},
+            {JanusLang::Spanish, "Convertir este archivo duplicado en un enlace duro a la foto Master"},
+            {JanusLang::French, "Convertir ce doublon en lien physique vers la photo Master"},
+            {JanusLang::German, "Dieses Duplikat in einen Hardlink auf das Master-Foto umwandeln"}
+        }},
+        {"CARD_DEL", {
+            {JanusLang::English, "Permanently delete this duplicate photo from disk"},
+            {JanusLang::Italian, "Elimina definitivamente questa foto duplicata dal disco"},
+            {JanusLang::Spanish, "Eliminar permanentemente esta foto duplicada del disco"},
+            {JanusLang::French, "Supprimer définitivement cette photo en double du disque"},
+            {JanusLang::German, "Dieses duplizierte Foto dauerhaft von der Festplatte löschen"}
+        }},
+        {"CARD_MASTER", {
+            {JanusLang::English, "Set this photo as the primary Master for this duplicate group"},
+            {JanusLang::Italian, "Imposta questa foto come Master primario del gruppo"},
+            {JanusLang::Spanish, "Establecer esta foto como Master principal de este grupo"},
+            {JanusLang::French, "Définir cette photo comme Master principal du groupe"},
+            {JanusLang::German, "Dieses Foto als primären Master dieser Gruppe festlegen"}
+        }},
+        {"SMART_SELECT", {
+            {JanusLang::English, "Automatically check duplicates sharing the exact same filename as the Master"},
+            {JanusLang::Italian, "Seleziona automaticamente i duplicati che condividono lo stesso nome file del Master"},
+            {JanusLang::Spanish, "Seleccionar automáticamente duplicados con el mismo nombre que el Master"},
+            {JanusLang::French, "Cocher automatiquement les doublons ayant le même nom que le Master"},
+            {JanusLang::German, "Automatisch Duplikate mit demselben Dateinamen wie der Master auswählen"}
+        }}
+    };
+
+    auto it = dict.find(key);
+    if (it != dict.end()) {
+        auto lang_it = it->second.find(lang);
+        if (lang_it != it->second.end()) return lang_it->second;
+    }
+    return key;
+}
+
+/* --- LanguageDialogC --- */
+LanguageDialogC::LanguageDialogC(QWidget *parent) : QDialog(parent) {
+    setWindowTitle(Janusi18n::tr("MENU_LANGUAGE"));
+    resize(340, 180);
+
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setSpacing(12);
+
+    chk_use_system = new QCheckBox(Janusi18n::tr("USE_SYSTEM_LANG"), this);
+    chk_use_system->setChecked(Janusi18n::use_system_lang);
+    layout->addWidget(chk_use_system);
+
+    QHBoxLayout *combo_layout = new QHBoxLayout();
+    QLabel *lbl_combo = new QLabel(Janusi18n::tr("MENU_LANGUAGE"), this);
+    combo_lang = new QComboBox(this);
+    combo_lang->addItem("English", (int)JanusLang::English);
+    combo_lang->addItem("Italiano", (int)JanusLang::Italian);
+    combo_lang->addItem("Español", (int)JanusLang::Spanish);
+    combo_lang->addItem("Français", (int)JanusLang::French);
+    combo_lang->addItem("Deutsch", (int)JanusLang::German);
+
+    int cur_idx = combo_lang->findData((int)Janusi18n::current_lang);
+    if (cur_idx != -1) combo_lang->setCurrentIndex(cur_idx);
+
+    combo_lang->setEnabled(!Janusi18n::use_system_lang);
+    connect(chk_use_system, &QCheckBox::toggled, this, [this](bool checked) {
+        combo_lang->setEnabled(!checked);
+    });
+
+    combo_layout->addWidget(lbl_combo);
+    combo_layout->addWidget(combo_lang, 1);
+    layout->addLayout(combo_layout);
+
+    QHBoxLayout *btn_layout = new QHBoxLayout();
+    QPushButton *btn_ok = new QPushButton("OK", this);
+    btn_ok->setStyleSheet("background-color: #0f172a; color: white; font-weight: bold; padding: 6px 16px; border-radius: 6px;");
+    connect(btn_ok, &QPushButton::clicked, this, &QDialog::accept);
+
+    QPushButton *btn_cancel = new QPushButton(Janusi18n::tr("BTN_STOP"), this);
+    connect(btn_cancel, &QPushButton::clicked, this, &QDialog::reject);
+
+    btn_layout->addStretch();
+    btn_layout->addWidget(btn_ok);
+    btn_layout->addWidget(btn_cancel);
+    layout->addLayout(btn_layout);
+}
 
 /* --- PhotoCardWidgetC --- */
 PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const std::string &master_path, size_t index, QWidget *parent)
@@ -26,16 +343,16 @@ PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const
     layout->setContentsMargins(8, 8, 8, 8);
     layout->setSpacing(3);
 
-    /* 1. Badge Header: Master vs Duplicate vs Link */
+    /* 1. Badge Header */
     QHBoxLayout *badge_layout = new QHBoxLayout();
     QLabel *lbl_type_badge = new QLabel(this);
     lbl_type_badge->setStyleSheet("font-weight: bold; font-size: 10px; padding: 2px 6px; border-radius: 4px;");
 
     if (is_master) {
-        lbl_type_badge->setText("👑 MASTER");
+        lbl_type_badge->setText(Janusi18n::tr("HEADER_MASTER"));
         lbl_type_badge->setStyleSheet(lbl_type_badge->styleSheet() + "background-color: #22c55e; color: white;");
     } else {
-        lbl_type_badge->setText("📋 DUPLICATO");
+        lbl_type_badge->setText(Janusi18n::tr("HEADER_DUP"));
         lbl_type_badge->setStyleSheet(lbl_type_badge->styleSheet() + "background-color: #ef4444; color: white;");
     }
     badge_layout->addWidget(lbl_type_badge);
@@ -57,11 +374,11 @@ PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const
     }
     layout->addLayout(badge_layout);
 
-    /* 2. Thumbnail Image Placeholder (Zero I/O on creation) */
+    /* 2. Thumbnail Placeholder */
     lbl_img = new QLabel(this);
     lbl_img->setFixedSize(204, 120);
     lbl_img->setAlignment(Qt::AlignCenter);
-    lbl_img->setText("📷 Caricamento...");
+    lbl_img->setText("📷 ...");
     lbl_img->setStyleSheet("background-color: #e2e8f0; color: #64748b; font-size: 11px; border-radius: 4px;");
     layout->addWidget(lbl_img);
 
@@ -73,11 +390,11 @@ PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const
     layout->addWidget(lbl_filename);
 
     /* 4. Meta Info Label */
-    lbl_meta = new QLabel("Metadati in caricamento...", this);
+    lbl_meta = new QLabel("...", this);
     lbl_meta->setStyleSheet("color: #64748b; font-size: 10px;");
     layout->addWidget(lbl_meta);
 
-    /* 5. FULL FILEPATH LABEL (CRITICAL RESTORATION) */
+    /* 5. Full Filepath Label */
     lbl_filepath = new QLabel(QString::fromStdString(file_info.filepath), this);
     lbl_filepath->setStyleSheet("color: #64748b; font-size: 9px; line-height: 1.1;");
     lbl_filepath->setToolTip(QString::fromStdString(file_info.filepath));
@@ -85,18 +402,20 @@ PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const
     lbl_filepath->setFixedHeight(32);
     layout->addWidget(lbl_filepath);
 
-    /* 6. CARD ACTION BUTTONS (Link, Elimina, Imposta Master) */
+    /* 6. Card Action Buttons */
     if (!is_master) {
         QHBoxLayout *btn_row = new QHBoxLayout();
         btn_row->setSpacing(4);
 
-        btn_link = new QPushButton("Link", this);
+        btn_link = new QPushButton(Janusi18n::tr("BTN_CARD_LINK"), this);
+        btn_link->setToolTip(Janusi18n::tooltip("CARD_LINK"));
         btn_link->setStyleSheet("background-color: #3b82f6; color: white; font-weight: bold; font-size: 10px; border-radius: 4px; padding: 4px;");
         connect(btn_link, &QPushButton::clicked, this, [this]() {
             emit linkClicked(card_index);
         });
 
-        btn_del = new QPushButton("Elimina", this);
+        btn_del = new QPushButton(Janusi18n::tr("BTN_CARD_DEL"), this);
+        btn_del->setToolTip(Janusi18n::tooltip("CARD_DEL"));
         btn_del->setStyleSheet("background-color: #ef4444; color: white; font-weight: bold; font-size: 10px; border-radius: 4px; padding: 4px;");
         connect(btn_del, &QPushButton::clicked, this, [this]() {
             emit deleteClicked(card_index);
@@ -106,17 +425,33 @@ PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const
         btn_row->addWidget(btn_del);
         layout->addLayout(btn_row);
 
-        btn_make_master = new QPushButton("Imposta Master", this);
+        btn_make_master = new QPushButton(Janusi18n::tr("BTN_CARD_MASTER"), this);
+        btn_make_master->setToolTip(Janusi18n::tooltip("CARD_MASTER"));
         btn_make_master->setStyleSheet("background-color: #e2e8f0; color: #334155; font-size: 10px; border-radius: 4px; padding: 3px; border: none;");
         connect(btn_make_master, &QPushButton::clicked, this, [this]() {
             emit makeMasterClicked(card_index);
         });
         layout->addWidget(btn_make_master);
     } else {
-        QLabel *lbl_master_footer = new QLabel("👑 Foto Master Preferita", this);
+        QLabel *lbl_master_footer = new QLabel(Janusi18n::tr("MASTER_FOOTER"), this);
         lbl_master_footer->setAlignment(Qt::AlignCenter);
         lbl_master_footer->setStyleSheet("color: #16a34a; font-weight: bold; font-size: 10px; padding: 6px; background-color: #dcfce7; border-radius: 4px;");
         layout->addWidget(lbl_master_footer);
+    }
+}
+
+void PhotoCardWidgetC::retranslate_ui() {
+    if (btn_link) {
+        btn_link->setText(Janusi18n::tr("BTN_CARD_LINK"));
+        btn_link->setToolTip(Janusi18n::tooltip("CARD_LINK"));
+    }
+    if (btn_del) {
+        btn_del->setText(Janusi18n::tr("BTN_CARD_DEL"));
+        btn_del->setToolTip(Janusi18n::tooltip("CARD_DEL"));
+    }
+    if (btn_make_master) {
+        btn_make_master->setText(Janusi18n::tr("BTN_CARD_MASTER"));
+        btn_make_master->setToolTip(Janusi18n::tooltip("CARD_MASTER"));
     }
 }
 
@@ -137,7 +472,7 @@ void PhotoCardWidgetC::load_thumbnail_lazy() {
     if (!img.isNull()) {
         lbl_img->setPixmap(QPixmap::fromImage(img));
     } else {
-        lbl_img->setText("⚠️ Non Disponibile");
+        lbl_img->setText("⚠️ N/A");
     }
 
     if (lbl_meta) {
@@ -182,7 +517,6 @@ DuplicateGroupRowWidgetC::DuplicateGroupRowWidgetC(const JanusDuplicateGroup &gr
     layout->setContentsMargins(10, 8, 10, 8);
     layout->setSpacing(6);
 
-    /* Row Header Layout: Title on Left, Group Action Buttons on Right */
     QHBoxLayout *header_layout = new QHBoxLayout();
 
     uint64_t wasted_bytes = 0;
@@ -191,22 +525,21 @@ DuplicateGroupRowWidgetC::DuplicateGroupRowWidgetC(const JanusDuplicateGroup &gr
     }
     double wasted_mb = (double)wasted_bytes / (1024.0 * 1024.0);
 
-    QString title = QString("Gruppo #%1 — %2 foto identiche (Spazio sprecato: %3 MB)")
+    QString title = QString("Group #%1 — %2 identical photos (Wasted space: %3 MB)")
                         .arg(group.group_id)
                         .arg(group.files.size())
                         .arg(wasted_mb, 0, 'f', 2);
-    QLabel *lbl_title = new QLabel(title, this);
+    lbl_title = new QLabel(title, this);
     lbl_title->setFont(QFont("Sans-serif", 10, QFont::Bold));
     lbl_title->setStyleSheet("color: #1e293b;");
     header_layout->addWidget(lbl_title);
     header_layout->addStretch();
 
-    /* RESTORATION OF GROUP ACTION BUTTONS (Crea Link a Tutti i Duplicati / Elimina Tutti i Duplicati) */
-    QPushButton *btn_link_all = new QPushButton("Crea Link a Tutti i Duplicati", this);
+    btn_link_all = new QPushButton(Janusi18n::tr("BTN_ROW_LINK_ALL"), this);
     btn_link_all->setStyleSheet("background-color: #2563eb; color: white; font-weight: bold; font-size: 11px; border-radius: 6px; padding: 5px 10px;");
     connect(btn_link_all, &QPushButton::clicked, this, &DuplicateGroupRowWidgetC::on_group_link_all);
 
-    QPushButton *btn_del_all = new QPushButton("Elimina Tutti i Duplicati", this);
+    btn_del_all = new QPushButton(Janusi18n::tr("BTN_ROW_DEL_ALL"), this);
     btn_del_all->setStyleSheet("background-color: #dc2626; color: white; font-weight: bold; font-size: 11px; border-radius: 6px; padding: 5px 10px;");
     connect(btn_del_all, &QPushButton::clicked, this, &DuplicateGroupRowWidgetC::on_group_delete_all);
 
@@ -214,7 +547,6 @@ DuplicateGroupRowWidgetC::DuplicateGroupRowWidgetC(const JanusDuplicateGroup &gr
     header_layout->addWidget(btn_del_all);
     layout->addLayout(header_layout);
 
-    /* Cards Scroll Container */
     QScrollArea *cards_scroll = new QScrollArea(this);
     cards_scroll->setWidgetResizable(true);
     cards_scroll->setFixedHeight(360);
@@ -233,8 +565,15 @@ DuplicateGroupRowWidgetC::DuplicateGroupRowWidgetC(const JanusDuplicateGroup &gr
     layout->addWidget(cards_scroll);
 }
 
+void DuplicateGroupRowWidgetC::retranslate_ui() {
+    if (btn_link_all) btn_link_all->setText(Janusi18n::tr("BTN_ROW_LINK_ALL"));
+    if (btn_del_all) btn_del_all->setText(Janusi18n::tr("BTN_ROW_DEL_ALL"));
+    for (auto *c : card_widgets) {
+        c->retranslate_ui();
+    }
+}
+
 void DuplicateGroupRowWidgetC::rebuild_cards() {
-    /* Clear existing card widgets and layout items */
     QLayoutItem *child;
     while ((child = cards_layout->takeAt(0)) != nullptr) {
         if (child->widget()) {
@@ -246,7 +585,6 @@ void DuplicateGroupRowWidgetC::rebuild_cards() {
 
     std::string master_path = group.master_file().filepath;
 
-    /* Always add Master card (i = 0) FIRST, followed by duplicate cards (i = 1..N) */
     for (size_t i = 0; i < group.files.size(); i++) {
         PhotoCardWidgetC *card = new PhotoCardWidgetC(group.files[i], (i == 0), master_path, i, cards_container);
         cards_layout->addWidget(card);
@@ -266,11 +604,11 @@ void DuplicateGroupRowWidgetC::on_card_link(size_t index) {
     std::string msg;
 
     if (janus_create_hard_link(master_path, dup_path, msg)) {
-        QMessageBox::information(this, "Link Creato", QString("Collegamento Hard Link creato con successo per:\n%1").arg(QString::fromStdString(dup_path)));
+        QMessageBox::information(this, "Link", QString("Hard Link created:\n%1").arg(QString::fromStdString(dup_path)));
         group.files[index].nlink++;
         rebuild_cards();
     } else {
-        QMessageBox::critical(this, "Errore Link", QString("Impossibile creare l'Hard Link:\n%1").arg(QString::fromStdString(msg)));
+        QMessageBox::critical(this, "Error", QString("Failed to create Hard Link:\n%1").arg(QString::fromStdString(msg)));
     }
 }
 
@@ -278,29 +616,25 @@ void DuplicateGroupRowWidgetC::on_card_delete(size_t index) {
     if (index >= group.files.size() || index == 0) return;
     std::string dup_path = group.files[index].filepath;
 
-    auto res = QMessageBox::question(this, "Conferma Eliminazione",
-                                     QString("Sei sicuro di voler eliminare definitivamente il file duplicato?\n\n%1").arg(QString::fromStdString(dup_path)),
+    auto res = QMessageBox::question(this, "Delete",
+                                     QString("Permanently delete duplicate file?\n\n%1").arg(QString::fromStdString(dup_path)),
                                      QMessageBox::Yes | QMessageBox::No);
 
     if (res == QMessageBox::Yes) {
         std::string msg;
         if (janus_delete_file(dup_path, true, msg)) {
-            QMessageBox::information(this, "Eliminato", "File eliminato con successo!");
+            QMessageBox::information(this, "Deleted", "File deleted successfully!");
             card_widgets[index]->setEnabled(false);
             card_widgets[index]->setStyleSheet("PhotoCardWidgetC { background-color: #f3f4f6; opacity: 0.5; border: 1px dashed #9ca3af; }");
         } else {
-            QMessageBox::critical(this, "Errore Eliminazione", QString("Impossibile eliminare il file:\n%1").arg(QString::fromStdString(msg)));
+            QMessageBox::critical(this, "Error", QString("Failed to delete file:\n%1").arg(QString::fromStdString(msg)));
         }
     }
 }
 
 void DuplicateGroupRowWidgetC::on_card_make_master(size_t index) {
     if (index >= group.files.size() || index == 0) return;
-
-    /* Swap candidate card with position 0 (Master) */
     std::swap(group.files[0], group.files[index]);
-
-    /* Rebuild the cards row with the new master */
     rebuild_cards();
 }
 
@@ -318,15 +652,15 @@ void DuplicateGroupRowWidgetC::on_group_link_all() {
         }
     }
 
-    QMessageBox::information(this, "Link di Gruppo Creati", QString("Creati **%1 collegamenti** per il Gruppo #%2!").arg(count).arg(group.group_id));
+    QMessageBox::information(this, "Links Created", QString("Created **%1 links** for Group #%2!").arg(count).arg(group.group_id));
     rebuild_cards();
 }
 
 void DuplicateGroupRowWidgetC::on_group_delete_all() {
     if (group.files.size() < 2) return;
 
-    auto res = QMessageBox::question(this, "Conferma Eliminazione Gruppo",
-                                     QString("Sei sicuro di voler eliminare TUTTI i %1 duplicati del Gruppo #%2? (Il file master verrà conservato)")
+    auto res = QMessageBox::question(this, "Delete Group",
+                                     QString("Delete all %1 duplicates for Group #%2? (Master will be kept)")
                                          .arg(group.files.size() - 1)
                                          .arg(group.group_id),
                                      QMessageBox::Yes | QMessageBox::No);
@@ -344,7 +678,7 @@ void DuplicateGroupRowWidgetC::on_group_delete_all() {
                 }
             }
         }
-        QMessageBox::information(this, "Eliminazione Completata", QString("Eliminati **%1 duplicati** del Gruppo #%2 con successo!").arg(count).arg(group.group_id));
+        QMessageBox::information(this, "Deleted", QString("Deleted **%1 duplicates**.").arg(count));
     }
 }
 
@@ -375,8 +709,23 @@ void DuplicateGroupRowWidgetC::set_all_selection(bool selected) {
 MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     : QMainWindow(parent), log_file_path(log_path) {
 
+    Janusi18n::init();
+
     setWindowTitle(QString("Janus C++ Native — Duplicate Photo Finder v%1").arg(JANUS_VERSION));
     resize(1240, 860);
+
+    /* --- MENUBAR RESTORATION & HELP (?) MENU --- */
+    menu_bar = new QMenuBar(this);
+
+    menu_settings = menu_bar->addMenu(Janusi18n::tr("MENU_SETTINGS"));
+    act_language = menu_settings->addAction(Janusi18n::tr("MENU_LANGUAGE"));
+    connect(act_language, &QAction::triggered, this, &MainWindowC::show_language_dialog);
+
+    menu_help = menu_bar->addMenu(Janusi18n::tr("MENU_HELP"));
+    act_about = menu_help->addAction(Janusi18n::tr("MENU_ABOUT"));
+    connect(act_about, &QAction::triggered, this, &MainWindowC::show_about_dialog);
+
+    setMenuBar(menu_bar);
 
     QWidget *central = new QWidget(this);
     setCentralWidget(central);
@@ -386,18 +735,19 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     main_layout->setSpacing(12);
 
     /* 1. Config Box */
-    QGroupBox *ctrl_box = new QGroupBox("Configurazione Scansione Nativa C++", this);
+    ctrl_box = new QGroupBox(Janusi18n::tr("CFG_TITLE"), this);
     QVBoxLayout *ctrl_layout = new QVBoxLayout(ctrl_box);
 
     QHBoxLayout *dir_layout = new QHBoxLayout();
-    lbl_directories = new QLabel("Nessuna cartella selezionata", this);
+    lbl_directories = new QLabel(Janusi18n::tr("NO_DIR"), this);
     lbl_directories->setStyleSheet("background-color: #f1f5f9; padding: 6px 10px; border-radius: 6px; color: #334155;");
 
-    QPushButton *btn_add_dir = new QPushButton("📁 Aggiungi Cartella...", this);
+    btn_add_dir = new QPushButton(Janusi18n::tr("ADD_DIR"), this);
+    btn_add_dir->setToolTip(Janusi18n::tooltip("ADD_DIR"));
     btn_add_dir->setStyleSheet("background-color: #0f172a; color: white; font-weight: bold; border-radius: 6px; padding: 6px 12px;");
     connect(btn_add_dir, &QPushButton::clicked, this, &MainWindowC::select_directory);
 
-    QPushButton *btn_clear_dirs = new QPushButton("Pulisci", this);
+    btn_clear_dirs = new QPushButton(Janusi18n::tr("CLEAR_DIRS"), this);
     connect(btn_clear_dirs, &QPushButton::clicked, this, &MainWindowC::clear_directories);
 
     dir_layout->addWidget(lbl_directories, 1);
@@ -407,9 +757,9 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
 
     /* Radio Mode Buttons */
     QHBoxLayout *mode_layout = new QHBoxLayout();
-    rad_exact = new QRadioButton("Duplicati Esatti (Bit-per-Bit / SHA-256 in C++)", this);
+    rad_exact = new QRadioButton(Janusi18n::tr("MODE_EXACT"), this);
     rad_exact->setChecked(true);
-    rad_perceptual = new QRadioButton("Duplicati Visivi (dHash SIMD - Stessa foto, diversi formati/risoluzioni)", this);
+    rad_perceptual = new QRadioButton(Janusi18n::tr("MODE_PERCEPTUAL"), this);
     mode_layout->addWidget(rad_exact);
     mode_layout->addWidget(rad_perceptual);
     mode_layout->addStretch();
@@ -417,12 +767,12 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
 
     /* Start / Stop Buttons */
     QHBoxLayout *action_layout = new QHBoxLayout();
-    btn_start = new QPushButton("▶ AVVIA SCANSIONE", this);
+    btn_start = new QPushButton(Janusi18n::tr("BTN_START"), this);
     btn_start->setFont(QFont("Sans-serif", 11, QFont::Bold));
     btn_start->setStyleSheet("background-color: #16a34a; color: white; border-radius: 6px; padding: 10px 20px;");
     connect(btn_start, &QPushButton::clicked, this, &MainWindowC::start_scan);
 
-    btn_stop = new QPushButton("⏹ Annulla", this);
+    btn_stop = new QPushButton(Janusi18n::tr("BTN_STOP"), this);
     btn_stop->setEnabled(false);
     btn_stop->setStyleSheet("background-color: #dc2626; color: white; font-weight: bold; border-radius: 6px; padding: 10px 20px;");
     connect(btn_stop, &QPushButton::clicked, this, &MainWindowC::stop_scan);
@@ -436,23 +786,24 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
 
     /* 2. Progress Tracker */
     progress_bar = new QProgressBar(this);
-    progress_bar->setFormat("%p% - Pronto per la scansione");
+    progress_bar->setFormat("%p% - Ready");
     main_layout->addWidget(progress_bar);
 
     /* 3. Toolbar Smart Selection & Actions */
-    QGroupBox *filter_box = new QGroupBox("🔍 Selezione Intelligente & Azioni di Massa", this);
+    filter_box = new QGroupBox(Janusi18n::tr("FILTER_GROUP_BOX"), this);
     QVBoxLayout *filter_layout = new QVBoxLayout(filter_box);
 
     QHBoxLayout *rule_row = new QHBoxLayout();
-    QPushButton *btn_smart = new QPushButton("🎯 SELEZIONA SOLO STESSO NOME FILE", this);
+    btn_smart = new QPushButton(Janusi18n::tr("SMART_SELECT"), this);
+    btn_smart->setToolTip(Janusi18n::tooltip("SMART_SELECT"));
     btn_smart->setStyleSheet("background-color: #8b5cf6; color: white; font-weight: bold; border-radius: 6px; padding: 6px 12px; font-size: 11px;");
     connect(btn_smart, &QPushButton::clicked, this, &MainWindowC::select_same_filename);
 
-    QPushButton *btn_select_all = new QPushButton("☑ Seleziona Tutti i Duplicati", this);
+    btn_select_all = new QPushButton(Janusi18n::tr("SELECT_ALL"), this);
     btn_select_all->setStyleSheet("background-color: #475569; color: white; border-radius: 6px; padding: 6px 12px; font-size: 11px;");
     connect(btn_select_all, &QPushButton::clicked, this, &MainWindowC::select_all_duplicates);
 
-    QPushButton *btn_deselect_all = new QPushButton("☐ Deseleziona Tutti", this);
+    btn_deselect_all = new QPushButton(Janusi18n::tr("DESELECT_ALL"), this);
     btn_deselect_all->setStyleSheet("background-color: #94a3b8; color: white; border-radius: 6px; padding: 6px 12px; font-size: 11px;");
     connect(btn_deselect_all, &QPushButton::clicked, this, &MainWindowC::deselect_all);
 
@@ -463,15 +814,15 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     filter_layout->addLayout(rule_row);
 
     QHBoxLayout *action_row = new QHBoxLayout();
-    lbl_stats = new QLabel("Nessun risultato disponibile.", this);
+    lbl_stats = new QLabel(Janusi18n::tr("NO_RESULTS"), this);
     lbl_stats->setFont(QFont("Sans-serif", 10, QFont::Bold));
     lbl_stats->setStyleSheet("color: #334155;");
 
-    QPushButton *btn_batch_link = new QPushButton("🔗 Link a Selezionati", this);
+    btn_batch_link = new QPushButton(Janusi18n::tr("LINK_SELECTED"), this);
     btn_batch_link->setStyleSheet("background-color: #2563eb; color: white; font-weight: bold; border-radius: 6px; padding: 6px 14px;");
     connect(btn_batch_link, &QPushButton::clicked, this, &MainWindowC::batch_link_selected);
 
-    QPushButton *btn_batch_del = new QPushButton("🗑️ Elimina Selezionati", this);
+    btn_batch_del = new QPushButton(Janusi18n::tr("DELETE_SELECTED"), this);
     btn_batch_del->setStyleSheet("background-color: #dc2626; color: white; font-weight: bold; border-radius: 6px; padding: 6px 14px;");
     connect(btn_batch_del, &QPushButton::clicked, this, &MainWindowC::batch_delete_selected);
 
@@ -497,20 +848,79 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     scroll_area->setWidget(rows_container);
     main_layout->addWidget(scroll_area, 1);
 
-    /* Connect scroll bar listener for Lazy On-the-Fly Thumbnail Generation */
     connect(scroll_area->verticalScrollBar(), &QScrollBar::valueChanged, this, &MainWindowC::update_visible_thumbnails);
 
     /* 5. Status Bar */
     setStatusBar(new QStatusBar(this));
-    QString status_msg = QString("Janus C++ v%1 — Pronto.").arg(JANUS_VERSION);
+    QString status_msg = QString("Janus C++ v%1 — Ready.").arg(JANUS_VERSION);
     if (!log_file_path.isEmpty()) {
-        status_msg += QString(" [📄 LOG ATTIVO: %1]").arg(log_file_path);
+        status_msg += QString(" [📄 LOG: %1]").arg(log_file_path);
     }
     statusBar()->showMessage(status_msg);
 }
 
+void MainWindowC::show_language_dialog() {
+    LanguageDialogC dlg(this);
+    if (dlg.exec() == QDialog::Accepted) {
+        bool use_system = dlg.chk_use_system->isChecked();
+        JanusLang selected = (JanusLang)dlg.combo_lang->currentData().toInt();
+        Janusi18n::set_language(selected, use_system);
+        retranslate_ui();
+    }
+}
+
+void MainWindowC::show_about_dialog() {
+    QString about_html = QString(
+        "<h2>Janus Duplicate Photo Finder C++</h2>"
+        "<p><b>Version:</b> v%1</p>"
+        "<p><b>Author:</b> %2</p>"
+        "<p><b>Date:</b> 2026-07-24</p>"
+        "<p><b>License:</b> MIT License</p>"
+        "<p><b>Repository:</b> <a href=\"https://codeberg.org/leocorx/janus\">https://codeberg.org/leocorx/janus</a></p>"
+        "<hr>"
+        "<p>High-performance native C++20 / Qt6 duplicate photo finder featuring multi-stage 8KB header sampling, "
+        "lazy on-the-fly thumbnail rendering, and 1-click NTFS/ext4 hard linking.</p>"
+    ).arg(JANUS_VERSION).arg(JANUS_AUTHOR);
+
+    QMessageBox::about(this, Janusi18n::tr("MENU_ABOUT"), about_html);
+}
+
+void MainWindowC::retranslate_ui() {
+    if (menu_settings) menu_settings->setTitle(Janusi18n::tr("MENU_SETTINGS"));
+    if (menu_help) menu_help->setTitle(Janusi18n::tr("MENU_HELP"));
+    if (act_language) act_language->setText(Janusi18n::tr("MENU_LANGUAGE"));
+    if (act_about) act_about->setText(Janusi18n::tr("MENU_ABOUT"));
+
+    if (ctrl_box) ctrl_box->setTitle(Janusi18n::tr("CFG_TITLE"));
+    if (btn_add_dir) {
+        btn_add_dir->setText(Janusi18n::tr("ADD_DIR"));
+        btn_add_dir->setToolTip(Janusi18n::tooltip("ADD_DIR"));
+    }
+    if (btn_clear_dirs) btn_clear_dirs->setText(Janusi18n::tr("CLEAR_DIRS"));
+    if (selected_dirs.empty() && lbl_directories) lbl_directories->setText(Janusi18n::tr("NO_DIR"));
+
+    if (rad_exact) rad_exact->setText(Janusi18n::tr("MODE_EXACT"));
+    if (rad_perceptual) rad_perceptual->setText(Janusi18n::tr("MODE_PERCEPTUAL"));
+    if (btn_start) btn_start->setText(Janusi18n::tr("BTN_START"));
+    if (btn_stop) btn_stop->setText(Janusi18n::tr("BTN_STOP"));
+
+    if (filter_box) filter_box->setTitle(Janusi18n::tr("FILTER_GROUP_BOX"));
+    if (btn_smart) {
+        btn_smart->setText(Janusi18n::tr("SMART_SELECT"));
+        btn_smart->setToolTip(Janusi18n::tooltip("SMART_SELECT"));
+    }
+    if (btn_select_all) btn_select_all->setText(Janusi18n::tr("SELECT_ALL"));
+    if (btn_deselect_all) btn_deselect_all->setText(Janusi18n::tr("DESELECT_ALL"));
+    if (btn_batch_link) btn_batch_link->setText(Janusi18n::tr("LINK_SELECTED"));
+    if (btn_batch_del) btn_batch_del->setText(Janusi18n::tr("DELETE_SELECTED"));
+
+    for (auto *row : row_widgets) {
+        row->retranslate_ui();
+    }
+}
+
 void MainWindowC::select_directory() {
-    QString dir = QFileDialog::getExistingDirectory(this, "Seleziona Cartella di Scansione");
+    QString dir = QFileDialog::getExistingDirectory(this, Janusi18n::tr("ADD_DIR"));
     if (!dir.isEmpty()) {
         std::string d = dir.toStdString();
         if (std::find(selected_dirs.begin(), selected_dirs.end(), d) == selected_dirs.end()) {
@@ -527,22 +937,21 @@ void MainWindowC::select_directory() {
 
 void MainWindowC::clear_directories() {
     selected_dirs.clear();
-    lbl_directories->setText("Nessuna cartella selezionata");
+    lbl_directories->setText(Janusi18n::tr("NO_DIR"));
 }
 
 void MainWindowC::start_scan() {
     if (selected_dirs.empty()) {
-        QMessageBox::warning(this, "Attenzione", "Seleziona almeno una cartella prima di avviare la scansione!");
+        QMessageBox::warning(this, "Warning", Janusi18n::tr("NO_DIR"));
         return;
     }
 
     btn_start->setEnabled(false);
     btn_stop->setEnabled(true);
 
-    /* INSTANT VISUAL FEEDBACK AT THE EXACT MILLISECOND OF CLICK */
     progress_bar->setRange(0, 0);
-    progress_bar->setFormat("🔍 Fase 1: Conta ed indicizzazione elementi... [File esaminati: 0 | Foto trovate: 0]");
-    statusBar()->showMessage("🔍 Fase 1: Conta ed indicizzazione elementi in corso...");
+    progress_bar->setFormat("🔍 Phase 1: Indexing... [Files: 0 | Photos: 0]");
+    statusBar()->showMessage("🔍 Phase 1: Indexing...");
     QCoreApplication::processEvents();
 
     if (scan_thread) {
@@ -580,8 +989,8 @@ void MainWindowC::stop_scan() {
         btn_stop->setEnabled(false);
         progress_bar->setRange(0, 100);
         progress_bar->setValue(0);
-        progress_bar->setFormat("Scansione annullata.");
-        statusBar()->showMessage("Scansione annullata dall'utente.");
+        progress_bar->setFormat("Scan cancelled.");
+        statusBar()->showMessage("Scan cancelled.");
     }
 }
 
@@ -599,28 +1008,22 @@ void MainWindowC::on_scan_finished() {
 
     double wasted_gb = (double)scan_thread->result.total_wasted_bytes / (1024.0 * 1024.0 * 1024.0);
 
-    lbl_stats->setText(QString("Trovati %1 gruppi duplicati (%2 GB spreco)")
+    lbl_stats->setText(QString("Found %1 duplicate groups (%2 GB wasted)")
                         .arg(pending_groups.size())
                         .arg(wasted_gb, 0, 'f', 2));
 
     if (pending_groups.empty()) {
         progress_bar->setRange(0, 100);
         progress_bar->setValue(100);
-        progress_bar->setFormat(QString("✅ [Completato] 0 gruppi duplicati (%1 file esaminati)").arg(scan_thread->result.total_scanned_files));
-        statusBar()->showMessage("✅ Scansione completata. Nessun duplicato trovato.");
-
-        if (scan_thread->result.total_images_found == 0) {
-            QMessageBox::information(this, "Esito Scansione", QString("Nessuna foto trovata nella cartella selezionata!\n(Sono state esamine %1 voci)").arg(scan_thread->result.total_scanned_files));
-        } else {
-            QMessageBox::information(this, "Esito Scansione", QString("Trovate %1 foto, ma nessun duplicato presente!").arg(scan_thread->result.total_images_found));
-        }
+        progress_bar->setFormat(QString("✅ [Complete] 0 duplicate groups (%1 files scanned)").arg(scan_thread->result.total_scanned_files));
+        statusBar()->showMessage("✅ Scan complete. No duplicates found.");
         return;
     }
 
     progress_bar->setRange(0, 100);
     progress_bar->setValue(0);
-    progress_bar->setFormat(QString("🖼️ Sto generando riga 0 di %1 (0%%)...").arg(pending_groups.size()));
-    statusBar()->showMessage(QString("🖼️ Sto generando riga 0 di %1...").arg(pending_groups.size()));
+    progress_bar->setFormat(QString("🖼️ Generating row 0 of %1 (0%%)...").arg(pending_groups.size()));
+    statusBar()->showMessage(QString("🖼️ Generating row 0 of %1...").arg(pending_groups.size()));
     QCoreApplication::processEvents();
 
     render_next_group_batch();
@@ -643,8 +1046,8 @@ void MainWindowC::render_next_group_batch() {
 
     progress_bar->setRange(0, 100);
     progress_bar->setValue(pct);
-    progress_bar->setFormat(QString("🖼️ Sto generando riga %1 di %2 (%3%%)...").arg(current_group_render_index).arg(pending_groups.size()).arg(pct));
-    statusBar()->showMessage(QString("🖼️ Sto generando riga %1 di %2 (%3%%)...").arg(current_group_render_index).arg(pending_groups.size()).arg(pct));
+    progress_bar->setFormat(QString("🖼️ Generating row %1 of %2 (%3%%)...").arg(current_group_render_index).arg(pending_groups.size()).arg(pct));
+    statusBar()->showMessage(QString("🖼️ Generating row %1 of %2 (%3%%)...").arg(current_group_render_index).arg(pending_groups.size()).arg(pct));
 
     QCoreApplication::processEvents();
 
@@ -653,8 +1056,8 @@ void MainWindowC::render_next_group_batch() {
     } else {
         progress_bar->setRange(0, 100);
         progress_bar->setValue(100);
-        progress_bar->setFormat(QString("✅ Completato! Mostrate %1 righe / gruppi duplicati (%2 file esaminati)").arg(pending_groups.size()).arg(scan_thread->result.total_scanned_files));
-        statusBar()->showMessage(QString("✅ Completato! Mostrate %1 righe / gruppi duplicati.").arg(pending_groups.size()));
+        progress_bar->setFormat(QString("✅ Complete! Showing %1 duplicate groups (%2 files scanned)").arg(pending_groups.size()).arg(scan_thread->result.total_scanned_files));
+        statusBar()->showMessage(QString("✅ Complete! Showing %1 duplicate groups.").arg(pending_groups.size()));
     }
 }
 
@@ -684,7 +1087,7 @@ void MainWindowC::select_same_filename() {
     for (auto *row : row_widgets) {
         count += row->select_same_filename_duplicates();
     }
-    QMessageBox::information(this, "Selezione Completata", QString("Selezionati automaticamente **%1 duplicati** che condividono lo stesso nome del master!").arg(count));
+    QMessageBox::information(this, "Selection", QString("Automatically selected **%1 duplicates** sharing exact same filename!").arg(count));
 }
 
 void MainWindowC::select_all_duplicates() {
@@ -712,7 +1115,7 @@ void MainWindowC::batch_link_selected() {
             }
         }
     }
-    QMessageBox::information(this, "Completato", QString("Creati **%1 collegamenti** con successo!").arg(count));
+    QMessageBox::information(this, "Complete", QString("Created **%1 links** successfully!").arg(count));
 }
 
 void MainWindowC::batch_delete_selected() {
@@ -728,5 +1131,5 @@ void MainWindowC::batch_delete_selected() {
             }
         }
     }
-    QMessageBox::information(this, "Completato", QString("Eliminati **%1 duplicati** con successo!").arg(count));
+    QMessageBox::information(this, "Complete", QString("Deleted **%1 duplicates** successfully!").arg(count));
 }

@@ -1,4 +1,4 @@
-# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.4.1)
+# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.5.0)
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![Qt6](https://img.shields.io/badge/Qt-6.x-green.svg)](https://www.qt.io/)
@@ -16,12 +16,11 @@
 Pre-compiled, ready-to-run executables are provided directly inside the [`build/`](build/) directory:
 
 - 🪟 **Windows 64-bit Standalone Executable**:  
-  [`build/Janus_v0.4.1_Standalone_Monolithic.exe`](build/Janus_v0.4.1_Standalone_Monolithic.exe)  
-  *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
+  [`build/Janus_v0.4.1_Standalone_Monolithic.exe`](build/Janus_v0.4.1_Standalone_Monolithic.exe) *(Build v0.5.0 standalone executable will be updated after running `build_windows_exe.bat` on Windows)*.
 
 - 🐧 **Linux 64-bit (CachyOS x86_64)**:  
   [`build/janus_cachyos_x86_64`](build/janus_cachyos_x86_64)  
-  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS).*
+  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS with full v0.5.0 i18n & MenuBar support).*
 
 - 🍏 **macOS Support**:  
   *macOS testing is currently underway and native Apple Silicon / Intel builds will be published soon!*
@@ -44,7 +43,15 @@ There are outstanding duplicate finders available today, but **Janus** was built
 
 ---
 
-## 🚀 Key Features (v0.4.1)
+## 🚀 Key Features (v0.5.0)
+
+- 🌐 **Automatic System Language Detection & Multilingual Support (i18n)**:
+  - Automatically detects system UI locale (`QLocale::system()`) with built-in translations for **English**, **Italian**, **Spanish**, **French**, and **German**.
+  - All UI elements, buttons, headers, dialogs, progress formats, and **tooltips** update dynamically based on the active language.
+
+- ⚙️ **Top MenuBar & Settings / Help (`?`) Menus**:
+  - **Settings (`Impostazioni`) -> Language (`Lingua...`)**: Opens a dedicated Language Dialog with a `[x] Use System Language` (`Lingua di Sistema`) checkbox. Checking it grays out manual selection; unchecking it enables custom language switching. Preferences are saved across launches via `QSettings`.
+  - **Help (`?`) -> About Janus (`Informazioni su Janus...`)**: Displays a clean About dialog with App Version (`v0.5.0`), Author (`Leonardo Corato`), Date (`2026-07-24`), License (`MIT`), and repository link.
 
 - 👑 **Guaranteed Master Card Positioning**:
   - The preferred green **`MASTER`** photo is guaranteed to appear as the **very first card on the left (`Position 0`)**.
@@ -72,7 +79,7 @@ There are outstanding duplicate finders available today, but **Janus** was built
   - Seamlessly handles Windows mapped network drives (`P:\...`), UNC shares (`\\server\share`), and system folders without getting trapped in reparse point loops (`QDir::NoSymLinks`).
 
 - 📦 **1-Click Monolithic Windows Standalone Executable**:
-  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.4.1_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
+  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.5.0_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
 
 ---
 
@@ -104,7 +111,7 @@ make -j$(nproc)
    ```cmd
    windows_installer\build_windows_exe.bat
    ```
-3. The monolithic standalone executable will be created in `dist\Janus_v0.4.1_Standalone_Monolithic.exe`.
+3. The monolithic standalone executable will be created in `dist\Janus_v0.5.0_Standalone_Monolithic.exe`.
 
 ---
 

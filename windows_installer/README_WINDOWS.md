@@ -1,6 +1,6 @@
-# Janus C++ / Qt6 — Guida alla Compilazione per Windows (v0.4.1)
+# Janus C++ / Qt6 — Guida alla Compilazione per Windows (v0.5.0)
 
-Questa cartella contiene gli script per **scaricare automaticamente le dipendenze Qt6/MinGW** e compilare l'eseguibile monolitico 1-file per Windows `Janus_v0.4.1_Standalone_Monolithic.exe`.
+Questa cartella contiene gli script per **scaricare automaticamente le dipendenze Qt6/MinGW** e compilare l'eseguibile monolitico 1-file per Windows `Janus_v0.5.0_Standalone_Monolithic.exe`.
 
 ---
 
@@ -12,13 +12,12 @@ Questa cartella contiene gli script per **scaricare automaticamente le dipendenz
    - Se non presenti, scaricherà ed installerà automaticamente **MSYS2 + MinGW-w64 + Qt6**.
    - Compilerà il codice fonte C++20 con ottimizzazioni `-O3`.
    - Genererà l'icona di risorsa ed effettuerà la pre-compilazione MOC di Qt.
-   - Creerà l'eseguibile monolitico 1-file in **`dist\Janus_v0.4.1_Standalone_Monolithic.exe`**.
+   - Creerà l'eseguibile monolitico 1-file in **`dist\Janus_v0.5.0_Standalone_Monolithic.exe`**.
 
 ---
 
-## ⚡ Novità di Janus v0.4.1
-- **Posizionamento Scheda Master**: Garanzia matematica che la foto verde `MASTER` sia sempre la prima a sinistra (`Position 0`).
-- **Ripristino Completo UI**: Visualizzazione percorso completo file sotto ogni scheda, bottoni individuali `Link`, `Elimina`, `Imposta Master` e bottoni d'azione di gruppo.
-- **Generazione Anteprime On-The-Fly (Lazy Loading)** al passaggio dello scroll.
-- **Ticker Dinamico a 25ms in Fase 1** (Conteggio elementi in tempo reale).
-- **Eseguibile Monolitico Singolo v0.4.1 (.exe)**.
+## ⚡ Novità di Janus v0.5.0
+- **Supporto Multilingua & Rilevamento Lingua di Sistema**: Rilevamento automatico della lingua di sistema (`QLocale::system()`), supporto per Inglese, Italiano, Spagnolo, Francese e Tedesco con tooltip tradotti.
+- **Menu Bar & Dialogo Impostazioni Lingua**: Menu `Impostazioni -> Lingua` con spunta `Lingua di Sistema` (che disabilita la selezione manuale quando attiva).
+- **Menu Guida (`?`) -> Informazioni**: Finestra dialog About con versione v0.5.0, autore Leonardo Corato, data, licenza e repository.
+- **Posizionamento Scheda Master**: Foto verde `MASTER` sempre in prima posizione a sinistra (`Position 0`).
