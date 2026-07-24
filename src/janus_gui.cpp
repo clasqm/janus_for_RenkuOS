@@ -919,8 +919,8 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     btn_menu_settings->setFlat(true);
     btn_menu_settings->setCursor(Qt::PointingHandCursor);
     btn_menu_settings->setStyleSheet(
-        "QPushButton { border: none; padding: 5px 10px; font-weight: bold; color: #334155; border-radius: 4px; }"
-        "QPushButton:hover { background-color: #e2e8f0; color: #0f172a; }"
+        "QPushButton { border: none; padding: 4px 10px; font-weight: bold; background: transparent; }"
+        "QPushButton:hover { background-color: rgba(148, 163, 184, 0.25); border-radius: 4px; }"
     );
 
     settings_menu = new QMenu(btn_menu_settings);
@@ -928,13 +928,13 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     connect(act_language, &QAction::triggered, this, &MainWindowC::show_language_dialog);
     btn_menu_settings->setMenu(settings_menu);
 
-    btn_menu_help = new QPushButton("❓", right_corner_widget);
+    btn_menu_help = new QPushButton("?", right_corner_widget);
     btn_menu_help->setFlat(true);
     btn_menu_help->setCursor(Qt::PointingHandCursor);
     btn_menu_help->setToolTip(Janusi18n::tr("MENU_ABOUT"));
     btn_menu_help->setStyleSheet(
-        "QPushButton { border: none; padding: 5px 12px; font-weight: bold; font-size: 13px; color: #334155; border-radius: 4px; }"
-        "QPushButton:hover { background-color: #e2e8f0; color: #0f172a; }"
+        "QPushButton { border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 11px; padding: 2px 7px; font-weight: bold; font-size: 11px; background: transparent; }"
+        "QPushButton:hover { background-color: rgba(148, 163, 184, 0.25); }"
     );
     connect(btn_menu_help, &QPushButton::clicked, this, &MainWindowC::show_about_dialog);
 
