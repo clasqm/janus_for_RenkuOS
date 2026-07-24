@@ -16,7 +16,8 @@
 Pre-compiled, ready-to-run executables are provided directly inside the [`build/`](build/) directory:
 
 - 🪟 **Windows 64-bit Standalone Executable**:  
-  [`build/Janus_v0.4.1_Standalone_Monolithic.exe`](build/Janus_v0.4.1_Standalone_Monolithic.exe) *(Build v0.5.0 standalone executable will be updated after running `build_windows_exe.bat` on Windows)*.
+  [`build/Janus_v0.5.0_Standalone_Monolithic.exe`](build/Janus_v0.5.0_Standalone_Monolithic.exe)  
+  *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
 
 - 🐧 **Linux 64-bit (CachyOS x86_64)**:  
   [`build/janus_cachyos_x86_64`](build/janus_cachyos_x86_64)  
