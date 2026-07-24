@@ -1,6 +1,7 @@
 /**
  * @file janus_gui.cpp
- * @brief Native C++/Qt6 Desktop GUI Implementation for Janus with Lazy On-the-Fly Thumbnail Generation.
+ * @brief Native C++/Qt6 Desktop GUI Implementation for Janus with Full UI Feature Restoration.
+ * Includes filepath display, card action buttons (Link, Delete, Set-Master), and group action buttons.
  */
 
 #include "janus_gui.h"
@@ -15,20 +16,20 @@
 #include <algorithm>
 
 /* --- PhotoCardWidgetC --- */
-PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const std::string &master_path, QWidget *parent)
-    : QFrame(parent), file_info(info), is_master(master), master_filepath(master_path) {
+PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const std::string &master_path, size_t index, QWidget *parent)
+    : QFrame(parent), file_info(info), is_master(master), master_filepath(master_path), card_index(index) {
 
-    setFixedSize(220, 260);
+    setFixedSize(220, 340);
     update_card_style();
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(4);
+    layout->setSpacing(3);
 
-    /* Badge Header: Master vs Duplicate vs Link */
+    /* 1. Badge Header: Master vs Duplicate vs Link */
     QHBoxLayout *badge_layout = new QHBoxLayout();
     QLabel *lbl_type_badge = new QLabel(this);
-    lbl_type_badge->setStyleSheet("font-weight: bold; font-size: 11px; padding: 2px 6px; border-radius: 4px;");
+    lbl_type_badge->setStyleSheet("font-weight: bold; font-size: 10px; padding: 2px 6px; border-radius: 4px;");
 
     if (is_master) {
         lbl_type_badge->setText("👑 MASTER");
@@ -48,7 +49,7 @@ PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const
 
     if (!is_master) {
         chk_select = new QCheckBox(this);
-        chk_select->setStyleSheet("QCheckBox::indicator { width: 18px; height: 18px; }");
+        chk_select->setStyleSheet("QCheckBox::indicator { width: 16px; height: 16px; }");
         connect(chk_select, &QCheckBox::toggled, this, [this](bool) {
             update_card_style();
         });
@@ -56,25 +57,67 @@ PhotoCardWidgetC::PhotoCardWidgetC(const JanusFileInfo &info, bool master, const
     }
     layout->addLayout(badge_layout);
 
-    /* Thumbnail Image Placeholder (Zero I/O on creation) */
+    /* 2. Thumbnail Image Placeholder (Zero I/O on creation) */
     lbl_img = new QLabel(this);
-    lbl_img->setFixedSize(204, 130);
+    lbl_img->setFixedSize(204, 120);
     lbl_img->setAlignment(Qt::AlignCenter);
     lbl_img->setText("📷 Caricamento...");
     lbl_img->setStyleSheet("background-color: #e2e8f0; color: #64748b; font-size: 11px; border-radius: 4px;");
     layout->addWidget(lbl_img);
 
-    /* Filename Header */
+    /* 3. Filename Header */
     QLabel *lbl_filename = new QLabel(QString::fromStdString(file_info.filename), this);
     lbl_filename->setFont(QFont("Sans-serif", 9, QFont::Bold));
     lbl_filename->setToolTip(QString::fromStdString(file_info.filepath));
     lbl_filename->setStyleSheet("color: #0f172a;");
     layout->addWidget(lbl_filename);
 
-    /* Meta Info Label */
+    /* 4. Meta Info Label */
     lbl_meta = new QLabel("Metadati in caricamento...", this);
     lbl_meta->setStyleSheet("color: #64748b; font-size: 10px;");
     layout->addWidget(lbl_meta);
+
+    /* 5. FULL FILEPATH LABEL (CRITICAL RESTORATION) */
+    lbl_filepath = new QLabel(QString::fromStdString(file_info.filepath), this);
+    lbl_filepath->setStyleSheet("color: #64748b; font-size: 9px; line-height: 1.1;");
+    lbl_filepath->setToolTip(QString::fromStdString(file_info.filepath));
+    lbl_filepath->setWordWrap(true);
+    lbl_filepath->setFixedHeight(32);
+    layout->addWidget(lbl_filepath);
+
+    /* 6. CARD ACTION BUTTONS (Link, Elimina, Imposta Master) */
+    if (!is_master) {
+        QHBoxLayout *btn_row = new QHBoxLayout();
+        btn_row->setSpacing(4);
+
+        btn_link = new QPushButton("Link", this);
+        btn_link->setStyleSheet("background-color: #3b82f6; color: white; font-weight: bold; font-size: 10px; border-radius: 4px; padding: 4px;");
+        connect(btn_link, &QPushButton::clicked, this, [this]() {
+            emit linkClicked(card_index);
+        });
+
+        btn_del = new QPushButton("Elimina", this);
+        btn_del->setStyleSheet("background-color: #ef4444; color: white; font-weight: bold; font-size: 10px; border-radius: 4px; padding: 4px;");
+        connect(btn_del, &QPushButton::clicked, this, [this]() {
+            emit deleteClicked(card_index);
+        });
+
+        btn_row->addWidget(btn_link);
+        btn_row->addWidget(btn_del);
+        layout->addLayout(btn_row);
+
+        btn_make_master = new QPushButton("Imposta Master", this);
+        btn_make_master->setStyleSheet("background-color: #e2e8f0; color: #334155; font-size: 10px; border-radius: 4px; padding: 3px; border: none;");
+        connect(btn_make_master, &QPushButton::clicked, this, [this]() {
+            emit makeMasterClicked(card_index);
+        });
+        layout->addWidget(btn_make_master);
+    } else {
+        QLabel *lbl_master_footer = new QLabel("👑 Foto Master Preferita", this);
+        lbl_master_footer->setAlignment(Qt::AlignCenter);
+        lbl_master_footer->setStyleSheet("color: #16a34a; font-weight: bold; font-size: 10px; padding: 6px; background-color: #dcfce7; border-radius: 4px;");
+        layout->addWidget(lbl_master_footer);
+    }
 }
 
 void PhotoCardWidgetC::load_thumbnail_lazy() {
@@ -88,7 +131,7 @@ void PhotoCardWidgetC::load_thumbnail_lazy() {
         file_info.width = origSize.width();
         file_info.height = origSize.height();
         file_info.format = reader.format().toUpper().toStdString();
-        reader.setScaledSize(origSize.scaled(204, 130, Qt::KeepAspectRatio));
+        reader.setScaledSize(origSize.scaled(204, 120, Qt::KeepAspectRatio));
     }
     QImage img = reader.read();
     if (!img.isNull()) {
@@ -139,44 +182,167 @@ DuplicateGroupRowWidgetC::DuplicateGroupRowWidgetC(const JanusDuplicateGroup &gr
     layout->setContentsMargins(10, 8, 10, 8);
     layout->setSpacing(6);
 
+    /* Row Header Layout: Title on Left, Group Action Buttons on Right */
+    QHBoxLayout *header_layout = new QHBoxLayout();
+
     uint64_t wasted_bytes = 0;
     for (size_t i = 1; i < group.files.size(); i++) {
         wasted_bytes += group.files[i].file_size;
     }
     double wasted_mb = (double)wasted_bytes / (1024.0 * 1024.0);
 
-    QString title = QString("Riga #%1 — %2 foto identiche (Spazio sprecato: %3 MB)")
+    QString title = QString("Gruppo #%1 — %2 foto identiche (Spazio sprecato: %3 MB)")
                         .arg(group.group_id)
                         .arg(group.files.size())
                         .arg(wasted_mb, 0, 'f', 2);
     QLabel *lbl_title = new QLabel(title, this);
     lbl_title->setFont(QFont("Sans-serif", 10, QFont::Bold));
     lbl_title->setStyleSheet("color: #1e293b;");
-    layout->addWidget(lbl_title);
+    header_layout->addWidget(lbl_title);
+    header_layout->addStretch();
 
+    /* RESTORATION OF GROUP ACTION BUTTONS (Crea Link a Tutti i Duplicati / Elimina Tutti i Duplicati) */
+    QPushButton *btn_link_all = new QPushButton("Crea Link a Tutti i Duplicati", this);
+    btn_link_all->setStyleSheet("background-color: #2563eb; color: white; font-weight: bold; font-size: 11px; border-radius: 6px; padding: 5px 10px;");
+    connect(btn_link_all, &QPushButton::clicked, this, &DuplicateGroupRowWidgetC::on_group_link_all);
+
+    QPushButton *btn_del_all = new QPushButton("Elimina Tutti i Duplicati", this);
+    btn_del_all->setStyleSheet("background-color: #dc2626; color: white; font-weight: bold; font-size: 11px; border-radius: 6px; padding: 5px 10px;");
+    connect(btn_del_all, &QPushButton::clicked, this, &DuplicateGroupRowWidgetC::on_group_delete_all);
+
+    header_layout->addWidget(btn_link_all);
+    header_layout->addWidget(btn_del_all);
+    layout->addLayout(header_layout);
+
+    /* Cards Scroll Container */
     QScrollArea *cards_scroll = new QScrollArea(this);
     cards_scroll->setWidgetResizable(true);
-    cards_scroll->setFixedHeight(280);
+    cards_scroll->setFixedHeight(360);
     cards_scroll->setFrameShape(QFrame::NoFrame);
     cards_scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     cards_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
-    QWidget *container = new QWidget(cards_scroll);
-    QHBoxLayout *cards_layout = new QHBoxLayout(container);
+    cards_container = new QWidget(cards_scroll);
+    cards_layout = new QHBoxLayout(cards_container);
     cards_layout->setContentsMargins(4, 4, 4, 4);
     cards_layout->setSpacing(10);
+
+    rebuild_cards();
+
+    cards_scroll->setWidget(cards_container);
+    layout->addWidget(cards_scroll);
+}
+
+void DuplicateGroupRowWidgetC::rebuild_cards() {
+    /* Clear existing card widgets */
+    for (auto *card : card_widgets) {
+        card->deleteLater();
+    }
+    card_widgets.clear();
 
     std::string master_path = group.master_file().filepath;
 
     for (size_t i = 0; i < group.files.size(); i++) {
-        PhotoCardWidgetC *card = new PhotoCardWidgetC(group.files[i], (i == 0), master_path, container);
-        cards_layout->addWidget(card);
+        PhotoCardWidgetC *card = new PhotoCardWidgetC(group.files[i], (i == 0), master_path, i, cards_container);
+        cards_layout->insertWidget(cards_layout->count() - 1, card);
         card_widgets.push_back(card);
+
+        connect(card, &PhotoCardWidgetC::linkClicked, this, &DuplicateGroupRowWidgetC::on_card_link);
+        connect(card, &PhotoCardWidgetC::deleteClicked, this, &DuplicateGroupRowWidgetC::on_card_delete);
+        connect(card, &PhotoCardWidgetC::makeMasterClicked, this, &DuplicateGroupRowWidgetC::on_card_make_master);
+    }
+    if (cards_layout->count() == (int)group.files.size()) {
+        cards_layout->addStretch();
+    }
+}
+
+void DuplicateGroupRowWidgetC::on_card_link(size_t index) {
+    if (index >= group.files.size() || index == 0) return;
+    std::string master_path = group.master_file().filepath;
+    std::string dup_path = group.files[index].filepath;
+    std::string msg;
+
+    if (janus_create_hard_link(master_path, dup_path, msg)) {
+        QMessageBox::information(this, "Link Creato", QString("Collegamento Hard Link creato con successo per:\n%1").arg(QString::fromStdString(dup_path)));
+        group.files[index].nlink++;
+        rebuild_cards();
+    } else {
+        QMessageBox::critical(this, "Errore Link", QString("Impossibile creare l'Hard Link:\n%1").arg(QString::fromStdString(msg)));
+    }
+}
+
+void DuplicateGroupRowWidgetC::on_card_delete(size_t index) {
+    if (index >= group.files.size() || index == 0) return;
+    std::string dup_path = group.files[index].filepath;
+
+    auto res = QMessageBox::question(this, "Conferma Eliminazione",
+                                     QString("Sei sicuro di voler eliminare definitivamente il file duplicato?\n\n%1").arg(QString::fromStdString(dup_path)),
+                                     QMessageBox::Yes | QMessageBox::No);
+
+    if (res == QMessageBox::Yes) {
+        std::string msg;
+        if (janus_delete_file(dup_path, true, msg)) {
+            QMessageBox::information(this, "Eliminato", "File eliminato con successo!");
+            card_widgets[index]->setEnabled(false);
+            card_widgets[index]->setStyleSheet("PhotoCardWidgetC { background-color: #f3f4f6; opacity: 0.5; border: 1px dashed #9ca3af; }");
+        } else {
+            QMessageBox::critical(this, "Errore Eliminazione", QString("Impossibile eliminare il file:\n%1").arg(QString::fromStdString(msg)));
+        }
+    }
+}
+
+void DuplicateGroupRowWidgetC::on_card_make_master(size_t index) {
+    if (index >= group.files.size() || index == 0) return;
+
+    /* Swap candidate card with position 0 (Master) */
+    std::swap(group.files[0], group.files[index]);
+
+    /* Rebuild the cards row with the new master */
+    rebuild_cards();
+}
+
+void DuplicateGroupRowWidgetC::on_group_link_all() {
+    if (group.files.size() < 2) return;
+    std::string master_path = group.master_file().filepath;
+    int count = 0;
+
+    for (size_t i = 1; i < group.files.size(); i++) {
+        std::string dup_path = group.files[i].filepath;
+        std::string msg;
+        if (janus_create_hard_link(master_path, dup_path, msg)) {
+            count++;
+            group.files[i].nlink++;
+        }
     }
 
-    cards_layout->addStretch();
-    cards_scroll->setWidget(container);
-    layout->addWidget(cards_scroll);
+    QMessageBox::information(this, "Link di Gruppo Creati", QString("Creati **%1 collegamenti** per il Gruppo #%2!").arg(count).arg(group.group_id));
+    rebuild_cards();
+}
+
+void DuplicateGroupRowWidgetC::on_group_delete_all() {
+    if (group.files.size() < 2) return;
+
+    auto res = QMessageBox::question(this, "Conferma Eliminazione Gruppo",
+                                     QString("Sei sicuro di voler eliminare TUTTI i %1 duplicati del Gruppo #%2? (Il file master verrà conservato)")
+                                         .arg(group.files.size() - 1)
+                                         .arg(group.group_id),
+                                     QMessageBox::Yes | QMessageBox::No);
+
+    if (res == QMessageBox::Yes) {
+        int count = 0;
+        for (size_t i = 1; i < group.files.size(); i++) {
+            std::string dup_path = group.files[i].filepath;
+            std::string msg;
+            if (janus_delete_file(dup_path, true, msg)) {
+                count++;
+                if (i < card_widgets.size()) {
+                    card_widgets[i]->setEnabled(false);
+                    card_widgets[i]->setStyleSheet("PhotoCardWidgetC { background-color: #f3f4f6; opacity: 0.5; border: 1px dashed #9ca3af; }");
+                }
+            }
+        }
+        QMessageBox::information(this, "Eliminazione Completata", QString("Eliminati **%1 duplicati** del Gruppo #%2 con successo!").arg(count).arg(group.group_id));
+    }
 }
 
 int DuplicateGroupRowWidgetC::select_same_filename_duplicates() {
@@ -207,7 +373,7 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     : QMainWindow(parent), log_file_path(log_path) {
 
     setWindowTitle(QString("Janus C++ Native — Duplicate Photo Finder v%1").arg(JANUS_VERSION));
-    resize(1200, 820);
+    resize(1240, 860);
 
     QWidget *central = new QWidget(this);
     setCentralWidget(central);
@@ -386,7 +552,6 @@ void MainWindowC::start_scan() {
 
     connect(scan_thread, &ScanWorkerThread::progressUpdated, this, [this](QString phase, int cur, int tot, QString msg) {
         if (tot == 0) {
-            /* Marquee animated mode during directory indexing with live element counter */
             progress_bar->setRange(0, 0);
             progress_bar->setFormat(QString("[%1] %2").arg(phase).arg(msg));
         } else {
@@ -421,7 +586,6 @@ void MainWindowC::on_scan_finished() {
     btn_start->setEnabled(true);
     btn_stop->setEnabled(false);
 
-    /* Clear old row widgets */
     for (auto *w : row_widgets) {
         w->deleteLater();
     }
@@ -443,21 +607,19 @@ void MainWindowC::on_scan_finished() {
         statusBar()->showMessage("✅ Scansione completata. Nessun duplicato trovato.");
 
         if (scan_thread->result.total_images_found == 0) {
-            QMessageBox::information(this, "Esito Scansione", QString("Nessuna foto trovata nella cartella selezionata!\n(Sono state esaminate %1 voci)").arg(scan_thread->result.total_scanned_files));
+            QMessageBox::information(this, "Esito Scansione", QString("Nessuna foto trovata nella cartella selezionata!\n(Sono state esamine %1 voci)").arg(scan_thread->result.total_scanned_files));
         } else {
             QMessageBox::information(this, "Esito Scansione", QString("Trovate %1 foto, ma nessun duplicato presente!").arg(scan_thread->result.total_images_found));
         }
         return;
     }
 
-    /* Transition smoothly to Grid Rendering Phase */
     progress_bar->setRange(0, 100);
     progress_bar->setValue(0);
     progress_bar->setFormat(QString("🖼️ Sto generando riga 0 di %1 (0%%)...").arg(pending_groups.size()));
     statusBar()->showMessage(QString("🖼️ Sto generando riga 0 di %1...").arg(pending_groups.size()));
     QCoreApplication::processEvents();
 
-    /* Render the FIRST batch of 5 groups instantly (creation is ~0ms because thumbnails are lazy!) */
     render_next_group_batch();
 }
 
@@ -472,27 +634,20 @@ void MainWindowC::render_next_group_batch() {
     }
 
     current_group_render_index = end_index;
-
-    /* Instantly load thumbnails for visible rows in the viewport */
     update_visible_thumbnails();
 
-    /* Calculate percentage */
     int pct = (int)((current_group_render_index * 100) / pending_groups.size());
 
-    /* Update progress bar format EXACTLY as requested by user */
     progress_bar->setRange(0, 100);
     progress_bar->setValue(pct);
     progress_bar->setFormat(QString("🖼️ Sto generando riga %1 di %2 (%3%%)...").arg(current_group_render_index).arg(pending_groups.size()).arg(pct));
     statusBar()->showMessage(QString("🖼️ Sto generando riga %1 di %2 (%3%%)...").arg(current_group_render_index).arg(pending_groups.size()).arg(pct));
 
-    /* Force Qt UI repaint after rendering each batch */
     QCoreApplication::processEvents();
 
     if (current_group_render_index < pending_groups.size()) {
-        /* Render next batch asynchronously */
         QTimer::singleShot(2, this, &MainWindowC::render_next_group_batch);
     } else {
-        /* Final completion signal ONLY when ALL rows are rendered */
         progress_bar->setRange(0, 100);
         progress_bar->setValue(100);
         progress_bar->setFormat(QString("✅ Completato! Mostrate %1 righe / gruppi duplicati (%2 file esaminati)").arg(pending_groups.size()).arg(scan_thread->result.total_scanned_files));
@@ -503,7 +658,6 @@ void MainWindowC::render_next_group_batch() {
 void MainWindowC::update_visible_thumbnails() {
     if (!scroll_area || row_widgets.empty()) return;
 
-    // Load thumbnails lazily ONLY for cards currently visible in the scroll viewport (with a 400px safety buffer)
     QWidget *content = scroll_area->widget();
     if (!content) return;
 

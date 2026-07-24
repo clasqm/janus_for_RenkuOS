@@ -1,7 +1,8 @@
 /**
  * @file janus_gui.h
  * @brief Native C++/Qt6 Desktop GUI Header for Janus Duplicate Photo Finder.
- * Supports Lazy On-the-Fly Thumbnail Generation for smooth, instant scrolling and low memory usage.
+ * Full Feature Restoration: Filepath display, individual Link/Delete/Set-Master card buttons,
+ * and group Link All / Delete All row header buttons.
  */
 
 #ifndef JANUS_GUI_H
@@ -53,15 +54,26 @@ public:
     JanusFileInfo file_info;
     bool is_master;
     std::string master_filepath;
+    size_t card_index;
+
     QCheckBox *chk_select = nullptr;
     QLabel *lbl_img = nullptr;
     QLabel *lbl_meta = nullptr;
+    QLabel *lbl_filepath = nullptr;
+    QPushButton *btn_link = nullptr;
+    QPushButton *btn_del = nullptr;
+    QPushButton *btn_make_master = nullptr;
     bool thumbnail_loaded = false;
 
-    PhotoCardWidgetC(const JanusFileInfo &info, bool master, const std::string &master_path, QWidget *parent = nullptr);
+    PhotoCardWidgetC(const JanusFileInfo &info, bool master, const std::string &master_path, size_t index, QWidget *parent = nullptr);
     bool is_card_selected() const;
     void set_selected(bool sel);
     void load_thumbnail_lazy();
+
+signals:
+    void linkClicked(size_t index);
+    void deleteClicked(size_t index);
+    void makeMasterClicked(size_t index);
 
 private:
     void update_card_style();
@@ -72,10 +84,20 @@ class DuplicateGroupRowWidgetC : public QFrame {
 public:
     JanusDuplicateGroup group;
     std::vector<PhotoCardWidgetC*> card_widgets;
+    QWidget *cards_container = nullptr;
+    QHBoxLayout *cards_layout = nullptr;
 
     DuplicateGroupRowWidgetC(const JanusDuplicateGroup &grp, QWidget *parent = nullptr);
     int select_same_filename_duplicates();
     void set_all_selection(bool selected);
+    void rebuild_cards();
+
+private slots:
+    void on_card_link(size_t index);
+    void on_card_delete(size_t index);
+    void on_card_make_master(size_t index);
+    void on_group_link_all();
+    void on_group_delete_all();
 };
 
 class MainWindowC : public QMainWindow {
