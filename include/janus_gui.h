@@ -50,7 +50,9 @@ enum class JanusLang {
     Chinese,   // 🇨🇳
     Japanese,  // 🇯🇵
     Korean,    // 🇰🇷
-    Arabic     // 🇸🇦
+    Arabic,    // 🇸🇦
+    Romanian,  // 🇷🇴
+    Portuguese // 🇵🇹
 };
 
 class Janusi18n {
@@ -59,6 +61,7 @@ public:
     static bool use_system_lang;
 
     static void init();
+    static JanusLang detect_system_lang();
     static void set_language(JanusLang lang, bool use_system);
     static JanusLang get_effective_language();
 

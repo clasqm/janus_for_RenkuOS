@@ -30,21 +30,26 @@ void Janusi18n::init() {
     current_lang = (JanusLang)lang_idx;
 }
 
+JanusLang Janusi18n::detect_system_lang() {
+    QLocale sys = QLocale::system();
+    QString lang_code = sys.name().left(2).toLower();
+    if (lang_code == "it") return JanusLang::Italian;
+    if (lang_code == "es") return JanusLang::Spanish;
+    if (lang_code == "fr") return JanusLang::French;
+    if (lang_code == "de") return JanusLang::German;
+    if (lang_code == "ru") return JanusLang::Russian;
+    if (lang_code == "zh") return JanusLang::Chinese;
+    if (lang_code == "ja") return JanusLang::Japanese;
+    if (lang_code == "ko") return JanusLang::Korean;
+    if (lang_code == "ar") return JanusLang::Arabic;
+    if (lang_code == "ro") return JanusLang::Romanian;
+    if (lang_code == "pt") return JanusLang::Portuguese;
+    return JanusLang::English;
+}
+
 JanusLang Janusi18n::get_effective_language() {
     if (use_system_lang) {
-        QLocale sys = QLocale::system();
-        switch (sys.language()) {
-            case QLocale::Italian: return JanusLang::Italian;
-            case QLocale::Spanish: return JanusLang::Spanish;
-            case QLocale::French: return JanusLang::French;
-            case QLocale::German: return JanusLang::German;
-            case QLocale::Russian: return JanusLang::Russian;
-            case QLocale::Chinese: return JanusLang::Chinese;
-            case QLocale::Japanese: return JanusLang::Japanese;
-            case QLocale::Korean: return JanusLang::Korean;
-            case QLocale::Arabic: return JanusLang::Arabic;
-            default: return JanusLang::English;
-        }
+        return detect_system_lang();
     }
     return current_lang;
 }
@@ -72,7 +77,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "C++ 原生扫描配置"},
             {JanusLang::Japanese, "C++ ネイティブスキャン設定"},
             {JanusLang::Korean, "C++ 네이티브 검사 설정"},
-            {JanusLang::Arabic, "إعدادات فحص C++ المتقدمة"}
+            {JanusLang::Arabic, "إعدادات فحص C++ المتقدمة"},
+            {JanusLang::Romanian, "Configurare Scanare C++"},
+            {JanusLang::Portuguese, "Configuração de Verificação C++"}
         }},
         {"ADD_DIR", {
             {JanusLang::English, "📁 Add Folder..."},
@@ -84,7 +91,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "📁 添加文件夹..."},
             {JanusLang::Japanese, "📁 フォルダを追加..."},
             {JanusLang::Korean, "📁 폴더 추가..."},
-            {JanusLang::Arabic, "📁 إضافة مجلد..."}
+            {JanusLang::Arabic, "📁 إضافة مجلد..."},
+            {JanusLang::Romanian, "📁 Adaugă Folder..."},
+            {JanusLang::Portuguese, "📁 Adicionar Pasta..."}
         }},
         {"CLEAR_DIRS", {
             {JanusLang::English, "Clear"},
@@ -96,7 +105,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "清除"},
             {JanusLang::Japanese, "クリア"},
             {JanusLang::Korean, "지우기"},
-            {JanusLang::Arabic, "مسح"}
+            {JanusLang::Arabic, "مسح"},
+            {JanusLang::Romanian, "Curăță"},
+            {JanusLang::Portuguese, "Limpar"}
         }},
         {"NO_DIR", {
             {JanusLang::English, "No folder selected"},
@@ -108,7 +119,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "未选择文件夹"},
             {JanusLang::Japanese, "フォルダが選択されていません"},
             {JanusLang::Korean, "선택된 폴더 없음"},
-            {JanusLang::Arabic, "لم يتم تحديد أي مجلد"}
+            {JanusLang::Arabic, "لم يتم تحديد أي مجلد"},
+            {JanusLang::Romanian, "Niciun folder selectat"},
+            {JanusLang::Portuguese, "Nenhuma pasta selecionada"}
         }},
         {"MODE_EXACT", {
             {JanusLang::English, "Exact Duplicates (Bit-by-Bit / SHA-256 in C++)"},
@@ -120,7 +133,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "精确重复项 (逐位 / SHA-256)"},
             {JanusLang::Japanese, "完全重複 (ビット単位 / SHA-256)"},
             {JanusLang::Korean, "정확한 중복 (비트 단위 / SHA-256)"},
-            {JanusLang::Arabic, "تطابق تام (بت بت / SHA-256)"}
+            {JanusLang::Arabic, "تطابق تام (بت بت / SHA-256)"},
+            {JanusLang::Romanian, "Duplicate Exacte (Bit-cu-Bit / SHA-256)"},
+            {JanusLang::Portuguese, "Duplicadas Exatas (Bit a Bit / SHA-256)"}
         }},
         {"MODE_PERCEPTUAL", {
             {JanusLang::English, "Visual Duplicates (dHash SIMD - Same photo, different resolution/format)"},
@@ -132,7 +147,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "视觉重复项 (dHash SIMD - 同图不同分辨率)"},
             {JanusLang::Japanese, "似た画像 (dHash SIMD - 解像度・フォーマット違い)"},
             {JanusLang::Korean, "시각적 중복 (dHash SIMD - 해상도/포맷 차이)"},
-            {JanusLang::Arabic, "تطابق بصري (dHash SIMD - نفس الصورة بجودات مختلفة)"}
+            {JanusLang::Arabic, "تطابق بصري (dHash SIMD - نفس الصورة بجودات مختلفة)"},
+            {JanusLang::Romanian, "Duplicate Vizuale (dHash SIMD - Aceeași poză, rezoluții diferite)"},
+            {JanusLang::Portuguese, "Duplicadas Visuais (dHash SIMD - Mesma foto, resoluções diferentes)"}
         }},
         {"BTN_START", {
             {JanusLang::English, "▶ START SCAN"},
@@ -144,7 +161,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "▶ 开始扫描"},
             {JanusLang::Japanese, "▶ スキャン開始"},
             {JanusLang::Korean, "▶ 검사 시작"},
-            {JanusLang::Arabic, "▶ بدء الفحص"}
+            {JanusLang::Arabic, "▶ بدء الفحص"},
+            {JanusLang::Romanian, "▶ PORNEȘTE SCANAREA"},
+            {JanusLang::Portuguese, "▶ INICIAR VERIFICAÇÃO"}
         }},
         {"BTN_STOP", {
             {JanusLang::English, "⏹ Cancel"},
@@ -156,7 +175,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "⏹ 取消"},
             {JanusLang::Japanese, "⏹ キャンセル"},
             {JanusLang::Korean, "⏹ 취소"},
-            {JanusLang::Arabic, "⏹ إلغاء"}
+            {JanusLang::Arabic, "⏹ إلغاء"},
+            {JanusLang::Romanian, "⏹ Anulează"},
+            {JanusLang::Portuguese, "⏹ Cancelar"}
         }},
         {"SMART_SELECT", {
             {JanusLang::English, "🎯 SELECT SAME FILENAME ONLY"},
@@ -168,7 +189,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "🎯 仅选择相同文件名"},
             {JanusLang::Japanese, "🎯 同名ファイルのみ選択"},
             {JanusLang::Korean, "🎯 동일 파일명만 선택"},
-            {JanusLang::Arabic, "🎯 تحديد نفس اسم الملف فقط"}
+            {JanusLang::Arabic, "🎯 تحديد نفس اسم الملف فقط"},
+            {JanusLang::Romanian, "🎯 SELECTEAZĂ DOAR ACELAȘI NUME"},
+            {JanusLang::Portuguese, "🎯 SELECIONAR APENAS MESMO NOME"}
         }},
         {"SELECT_ALL", {
             {JanusLang::English, "☑ Select All Duplicates"},
@@ -180,7 +203,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "☑ 选择所有重复项"},
             {JanusLang::Japanese, "☑ すべての重複を選択"},
             {JanusLang::Korean, "☑ 모든 중복 항목 선택"},
-            {JanusLang::Arabic, "☑ تحديد جميع المكررات"}
+            {JanusLang::Arabic, "☑ تحديد جميع المكررات"},
+            {JanusLang::Romanian, "☑ Selectează Toate Duplicatele"},
+            {JanusLang::Portuguese, "☑ Selecionar Todas as Duplicadas"}
         }},
         {"DESELECT_ALL", {
             {JanusLang::English, "☐ Deselect All"},
@@ -192,7 +217,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "☐ 全不选"},
             {JanusLang::Japanese, "☐ 全て選択解除"},
             {JanusLang::Korean, "☐ 모든 선택 해제"},
-            {JanusLang::Arabic, "☐ إلغاء تحديد الكل"}
+            {JanusLang::Arabic, "☐ إلغاء تحديد الكل"},
+            {JanusLang::Romanian, "☐ Deselectează Tot"},
+            {JanusLang::Portuguese, "☐ Desmarcar Tudo"}
         }},
         {"LINK_SELECTED", {
             {JanusLang::English, "🔗 Link Selected"},
@@ -204,7 +231,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "🔗 链接选中项"},
             {JanusLang::Japanese, "🔗 選択項目をリンク"},
             {JanusLang::Korean, "🔗 선택 항목 링크"},
-            {JanusLang::Arabic, "🔗 ربط المحدد"}
+            {JanusLang::Arabic, "🔗 ربط المحدد"},
+            {JanusLang::Romanian, "🔗 Creează Link la Selectate"},
+            {JanusLang::Portuguese, "🔗 Criar Link para Selecionados"}
         }},
         {"DELETE_SELECTED", {
             {JanusLang::English, "🗑️ Delete Selected"},
@@ -216,7 +245,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "🗑️ 删除选中项"},
             {JanusLang::Japanese, "🗑️ 選択項目を削除"},
             {JanusLang::Korean, "🗑️ 선택 항목 삭제"},
-            {JanusLang::Arabic, "🗑️ حذف المحدد"}
+            {JanusLang::Arabic, "🗑️ حذف المحدد"},
+            {JanusLang::Romanian, "🗑️ Șterge Elementele Selectate"},
+            {JanusLang::Portuguese, "🗑️ Excluir Selecionados"}
         }},
         {"MENU_SETTINGS", {
             {JanusLang::English, "Settings"},
@@ -228,7 +259,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "设置"},
             {JanusLang::Japanese, "設定"},
             {JanusLang::Korean, "설정"},
-            {JanusLang::Arabic, "الإعدادات"}
+            {JanusLang::Arabic, "الإعدادات"},
+            {JanusLang::Romanian, "Setări"},
+            {JanusLang::Portuguese, "Configurações"}
         }},
         {"MENU_LANGUAGE", {
             {JanusLang::English, "Language..."},
@@ -240,7 +273,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "语言..."},
             {JanusLang::Japanese, "言語..."},
             {JanusLang::Korean, "언어..."},
-            {JanusLang::Arabic, "اللغة..."}
+            {JanusLang::Arabic, "اللغة..."},
+            {JanusLang::Romanian, "Limbă..."},
+            {JanusLang::Portuguese, "Idioma..."}
         }},
         {"MENU_HELP", {
             {JanusLang::English, "Help"},
@@ -252,7 +287,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "帮助"},
             {JanusLang::Japanese, "ヘルプ"},
             {JanusLang::Korean, "도움말"},
-            {JanusLang::Arabic, "مساعدة"}
+            {JanusLang::Arabic, "مساعدة"},
+            {JanusLang::Romanian, "Ajutor"},
+            {JanusLang::Portuguese, "Ajuda"}
         }},
         {"MENU_ABOUT", {
             {JanusLang::English, "About Janus"},
@@ -264,7 +301,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "关于 Janus"},
             {JanusLang::Japanese, "Janus について"},
             {JanusLang::Korean, "Janus 정보"},
-            {JanusLang::Arabic, "حول Janus"}
+            {JanusLang::Arabic, "حول Janus"},
+            {JanusLang::Romanian, "Despre Janus"},
+            {JanusLang::Portuguese, "Sobre o Janus"}
         }},
         {"USE_SYSTEM_LANG", {
             {JanusLang::English, "Use System Language"},
@@ -276,7 +315,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "使用系统语言"},
             {JanusLang::Japanese, "システム言語を使用"},
             {JanusLang::Korean, "시스템 언어 사용"},
-            {JanusLang::Arabic, "استخدام لغة النظام"}
+            {JanusLang::Arabic, "استخدام لغة النظام"},
+            {JanusLang::Romanian, "Utilizează limba sistemului"},
+            {JanusLang::Portuguese, "Usar idioma do sistema"}
         }},
         {"BTN_ROW_LINK_ALL", {
             {JanusLang::English, "Create Links for All Duplicates"},
@@ -288,7 +329,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "为所有重复项创建链接"},
             {JanusLang::Japanese, "すべての重複にリンクを作成"},
             {JanusLang::Korean, "모든 중복 항목에 링크 생성"},
-            {JanusLang::Arabic, "إنشاء روابط لجميع المكررات"}
+            {JanusLang::Arabic, "إنشاء روابط لجميع المكررات"},
+            {JanusLang::Romanian, "Creează Link la Toate Duplicatele"},
+            {JanusLang::Portuguese, "Criar Link para Todas as Duplicadas"}
         }},
         {"BTN_ROW_DEL_ALL", {
             {JanusLang::English, "Delete All Duplicates"},
@@ -300,7 +343,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "删除所有重复项"},
             {JanusLang::Japanese, "すべての重複を削除"},
             {JanusLang::Korean, "모든 중복 항목 삭제"},
-            {JanusLang::Arabic, "حذف جميع المكررات"}
+            {JanusLang::Arabic, "حذف جميع المكررات"},
+            {JanusLang::Romanian, "Șterge Toate Duplicatele"},
+            {JanusLang::Portuguese, "Excluir Todas as Duplicadas"}
         }},
         {"BTN_CARD_LINK", {
             {JanusLang::English, "Link"},
@@ -312,7 +357,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "链接"},
             {JanusLang::Japanese, "リンク"},
             {JanusLang::Korean, "링크"},
-            {JanusLang::Arabic, "ربط"}
+            {JanusLang::Arabic, "ربط"},
+            {JanusLang::Romanian, "Link"},
+            {JanusLang::Portuguese, "Criar Link"}
         }},
         {"BTN_CARD_DEL", {
             {JanusLang::English, "Delete"},
@@ -324,7 +371,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "删除"},
             {JanusLang::Japanese, "削除"},
             {JanusLang::Korean, "삭제"},
-            {JanusLang::Arabic, "حذف"}
+            {JanusLang::Arabic, "حذف"},
+            {JanusLang::Romanian, "Șterge"},
+            {JanusLang::Portuguese, "Excluir"}
         }},
         {"BTN_CARD_MASTER", {
             {JanusLang::English, "Set Master"},
@@ -336,7 +385,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "设为主图"},
             {JanusLang::Japanese, "マスターに設定"},
             {JanusLang::Korean, "마스터로 설정"},
-            {JanusLang::Arabic, "تعيين كرئيسي"}
+            {JanusLang::Arabic, "تعيين كرئيسي"},
+            {JanusLang::Romanian, "Setează Ca Principal"},
+            {JanusLang::Portuguese, "Definir Como Principal"}
         }},
         {"MASTER_FOOTER", {
             {JanusLang::English, "👑 Preferred Master Photo"},
@@ -348,7 +399,8 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "👑 推荐主图"},
             {JanusLang::Japanese, "👑 優先マスター画像"},
             {JanusLang::Korean, "👑 기본 마스터 사진"},
-            {JanusLang::Arabic, "👑 الصورة الرئيسية"}
+            {JanusLang::Romanian, "👑 Poza Principală Preferată"},
+            {JanusLang::Portuguese, "👑 Foto Principal Preferida"}
         }},
         {"HEADER_MASTER", {
             {JanusLang::English, "👑 MASTER"},
@@ -360,7 +412,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "👑 主图"},
             {JanusLang::Japanese, "👑 マスター"},
             {JanusLang::Korean, "👑 마스터"},
-            {JanusLang::Arabic, "👑 رئيسي"}
+            {JanusLang::Arabic, "👑 رئيسي"},
+            {JanusLang::Romanian, "👑 PRINCIPAL"},
+            {JanusLang::Portuguese, "👑 PRINCIPAL"}
         }},
         {"HEADER_DUP", {
             {JanusLang::English, "📋 DUPLICATE"},
@@ -372,7 +426,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "📋 重复项"},
             {JanusLang::Japanese, "📋 重複"},
             {JanusLang::Korean, "📋 중복"},
-            {JanusLang::Arabic, "📋 مكرر"}
+            {JanusLang::Arabic, "📋 مكرر"},
+            {JanusLang::Romanian, "📋 DUPLICAT"},
+            {JanusLang::Portuguese, "📋 DUPLICADA"}
         }},
         {"FILTER_GROUP_BOX", {
             {JanusLang::English, "🔍 Smart Selection & Batch Actions"},
@@ -384,7 +440,9 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Chinese, "🔍 智能选择与批量操作"},
             {JanusLang::Japanese, "🔍 スマート選択と一括操作"},
             {JanusLang::Korean, "🔍 스마트 선택 및 일괄 작업"},
-            {JanusLang::Arabic, "🔍 التحديد الذكي والإجراءات الجماعية"}
+            {JanusLang::Arabic, "🔍 التحديد الذكي والإجراءات الجماعية"},
+            {JanusLang::Romanian, "🔍 Selecție Inteligentă și Acțiuni în Lot"},
+            {JanusLang::Portuguese, "🔍 Seleção Inteligente e Ações em Lote"}
         }}
     };
 
@@ -412,7 +470,9 @@ QString Janusi18n::tooltip(const QString &key) {
             {JanusLang::Chinese, "选择要扫描重复照片的目标文件夹"},
             {JanusLang::Japanese, "重複写真を検索する対象フォルダを選択"},
             {JanusLang::Korean, "중복 사진을 검사할 대상 폴더 선택"},
-            {JanusLang::Arabic, "حدد المجلد المستهدف للفحص عن الصور المكررة"}
+            {JanusLang::Arabic, "حدد المجلد المستهدف للفحص عن الصور المكررة"},
+            {JanusLang::Romanian, "Selectează folderul țintă pentru căutarea fotografiilor duplicate"},
+            {JanusLang::Portuguese, "Selecionar pasta de destino para buscar fotos duplicadas"}
         }},
         {"CARD_LINK", {
             {JanusLang::English, "Convert this duplicate file into a hard link pointing to the Master photo"},
@@ -488,7 +548,7 @@ LanguageDialogC::LanguageDialogC(QWidget *parent) : QDialog(parent) {
     QLabel *lbl_combo = new QLabel(Janusi18n::tr("MENU_LANGUAGE"), this);
     combo_lang = new QComboBox(this);
     
-    /* 10 Languages with Native Embedded QIcon Flags (Full Windows & Linux PNG Rendering) */
+    /* 12 Languages with Native Embedded QIcon Flags (Full Windows & Linux PNG Rendering) */
     combo_lang->setIconSize(QSize(22, 14));
     combo_lang->addItem(get_flag_icon("gb"), "English", (int)JanusLang::English);
     combo_lang->addItem(get_flag_icon("it"), "Italiano", (int)JanusLang::Italian);
@@ -500,6 +560,8 @@ LanguageDialogC::LanguageDialogC(QWidget *parent) : QDialog(parent) {
     combo_lang->addItem(get_flag_icon("jp"), "日本語", (int)JanusLang::Japanese);
     combo_lang->addItem(get_flag_icon("kr"), "한국어", (int)JanusLang::Korean);
     combo_lang->addItem(get_flag_icon("sa"), "العربية", (int)JanusLang::Arabic);
+    combo_lang->addItem(get_flag_icon("ro"), "Română", (int)JanusLang::Romanian);
+    combo_lang->addItem(get_flag_icon("pt"), "Português", (int)JanusLang::Portuguese);
 
     int cur_idx = combo_lang->findData((int)Janusi18n::current_lang);
     if (cur_idx != -1) combo_lang->setCurrentIndex(cur_idx);
