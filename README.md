@@ -98,7 +98,7 @@ There are outstanding duplicate finders available today, but **Janus** was built
   - Seamlessly handles Windows mapped network drives (`P:\...`), UNC shares (`\\server\share`), and system folders without getting trapped in reparse point loops (`QDir::NoSymLinks`).
 
 - 📦 **1-Click Monolithic Windows Standalone Executable**:
-  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.5.5_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
+  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.5.6_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
 
 ---
 
