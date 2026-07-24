@@ -1,0 +1,13 @@
+Package: janus
+Version: 0.5.8
+Architecture: amd64
+Maintainer: Leonardo Corato (VDP Group) <https://www.vdp.it>
+Installed-Size: 1200
+Depends: libc6 (>= 2.34), libqt6widgets6, libqt6gui6, libqt6core6
+Section: utils
+Priority: optional
+Homepage: https://codeberg.org/leocorx/janus
+Description: High-Performance Native C++20 / Qt6 Duplicate Photo Finder
+ Janus is an ultra-fast desktop application designed for scanning,
+ visually comparing, deduplicating, and hard-linking duplicate photos
+ across Linux and Windows systems with zero UI lag.

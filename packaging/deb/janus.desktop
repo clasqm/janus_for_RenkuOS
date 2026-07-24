@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Janus Photo Finder
+Comment=High-Performance Native C++20 / Qt6 Duplicate Photo Finder
+Exec=janus
+Icon=janus
+Terminal=false
+Categories=Utility;Graphics;Qt;
+Keywords=photo;duplicate;deduplication;qt;

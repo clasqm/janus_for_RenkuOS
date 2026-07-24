@@ -11,15 +11,23 @@
 
 ---
 
-## 📦 Pre-compiled Binaries (Ready-to-Use)
+## 📦 Pre-compiled Binaries & Installers (Ready-to-Use)
 
-Pre-compiled, ready-to-run executables are provided directly inside the [`build/`](build/) directory:
+Pre-compiled executables and native distribution packages are provided directly inside the [`build/`](build/) directory:
 
 - 🪟 **Windows 64-bit Standalone Executable**:  
   [`build/Janus_v0.5.8_Standalone_Monolithic.exe`](build/Janus_v0.5.8_Standalone_Monolithic.exe)  
   *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
 
-- 🐧 **Linux 64-bit (CachyOS x86_64)**:  
+- 📦 **Debian / Ubuntu Package (`.deb`)** (Ubuntu 24.04 / 26.04 LTS, Debian 12/13+):  
+  [`build/janus_0.5.8_amd64.deb`](build/janus_0.5.8_amd64.deb)  
+  *(Native `.deb` installer. Install via `sudo apt install ./janus_0.5.8_amd64.deb` or `dpkg -i`).*
+
+- 📦 **RedHat / Fedora / RHEL Package (`.rpm`)** (Fedora, RHEL, AlmaLinux, Rocky Linux):  
+  [`build/janus-0.5.8-1.x86_64.rpm`](build/janus-0.5.8-1.x86_64.rpm)  
+  *(Native `.rpm` installer. Install via `sudo dnf install ./janus-0.5.8-1.x86_64.rpm` or `rpm -i`).*
+
+- 🐧 **Linux 64-bit Binary (CachyOS x86_64 / Arch)**:  
   [`build/janus_cachyos_x86_64`](build/janus_cachyos_x86_64)  
   *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS with full v0.5.8 12-language i18n support).*
 
