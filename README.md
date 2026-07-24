@@ -13,23 +13,27 @@
 
 ## 📦 Pre-compiled Binaries & Installers (Ready-to-Use)
 
-Pre-compiled executables and native distribution packages are provided directly inside the [`build/`](build/) directory:
+Pre-compiled standalone executables and native distribution packages are provided directly inside the [`build/`](build/) directory:
 
-- 🪟 **Windows 64-bit Standalone Executable**:  
-  [`build/Janus_v0.5.8_Standalone_Monolithic.exe`](build/Janus_v0.5.8_Standalone_Monolithic.exe)  
-  *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
+- 🚀 **Linux Standalone AppImage (`.AppImage`)** *(Universal for ALL Linux Distros - No Installation Required)*:  
+  [`build/Janus-0.5.8-x86_64.AppImage`](build/Janus-0.5.8-x86_64.AppImage)  
+  *(Single 1-file executable. Run on Ubuntu, Debian, RedHat, Fedora, Arch, Mint, SUSE without root rights via `chmod +x Janus-0.5.8-x86_64.AppImage && ./Janus-0.5.8-x86_64.AppImage`).*
 
-- 📦 **Debian / Ubuntu Package (`.deb`)** (Ubuntu 24.04 / 26.04 LTS, Debian 12/13+):  
+- 📦 **Debian / Ubuntu Package (`.deb`)** *(Debian/Ubuntu Package Manager Installer)*:  
   [`build/janus_0.5.8_amd64.deb`](build/janus_0.5.8_amd64.deb)  
-  *(Native `.deb` installer. Install via `sudo apt install ./janus_0.5.8_amd64.deb` or `dpkg -i`).*
+  *(Native Debian/Ubuntu system package. Installs binary to `/usr/bin/janus` and desktop launcher to system menu via `sudo apt install ./janus_0.5.8_amd64.deb`).*
 
-- 📦 **RedHat / Fedora / RHEL Package (`.rpm`)** (Fedora, RHEL, AlmaLinux, Rocky Linux):  
+- 📦 **RedHat / Fedora / RHEL Package (`.rpm`)** *(RedHat/Fedora/RHEL Package Manager Installer)*:  
   [`build/janus-0.5.8-1.x86_64.rpm`](build/janus-0.5.8-1.x86_64.rpm)  
-  *(Native `.rpm` installer. Install via `sudo dnf install ./janus-0.5.8-1.x86_64.rpm` or `rpm -i`).*
+  *(Native RHEL/Fedora system package. Installs binary to `/usr/bin/janus` and desktop launcher to system menu via `sudo dnf install ./janus-0.5.8-1.x86_64.rpm`).*
 
-- 🐧 **Linux 64-bit Binary (CachyOS x86_64 / Arch)**:  
+- 🪟 **Windows 64-bit Monolithic Standalone Executable (`.exe`)**:  
+  [`build/Janus_v0.5.8_Standalone_Monolithic.exe`](build/Janus_v0.5.8_Standalone_Monolithic.exe)  
+  *(Single 1-file Windows executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
+
+- 🐧 **Linux Compiled Binary (CachyOS x86_64 / Arch)**:  
   [`build/janus_cachyos_x86_64`](build/janus_cachyos_x86_64)  
-  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS with full v0.5.8 12-language i18n support).*
+  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS).*
 
 - 🍏 **macOS Support**:  
   *macOS testing is currently underway and native Apple Silicon / Intel builds will be published soon!*
