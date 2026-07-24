@@ -1208,7 +1208,7 @@ void MainWindowC::show_about_dialog() {
     QString about_html = QString(
         "<h2>Janus Duplicate Photo Finder C++</h2>"
         "<p><b>Version:</b> v%1</p>"
-        "<p><b>Author:</b> %2</p>"
+        "<p><b>Author:</b> Leonardo Corato (<a href=\"https://www.vdp.it\">VDP Group</a>)</p>"
         "<p><b>Date:</b> 2026-07-24</p>"
         "<p><b>License:</b> MIT License</p>"
         "<p><b>Repository:</b> <a href=\"https://codeberg.org/leocorx/janus\">https://codeberg.org/leocorx/janus</a></p>"

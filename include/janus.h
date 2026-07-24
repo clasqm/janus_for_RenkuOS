@@ -13,7 +13,7 @@
 #include <cstdint>
 
 #define JANUS_VERSION "0.5.6"
-#define JANUS_AUTHOR "Leonardo Corato"
+#define JANUS_AUTHOR "Leonardo Corato (VDP Group)"
 
 extern std::string g_log_file_path;
 void janus_log(const std::string &msg);
