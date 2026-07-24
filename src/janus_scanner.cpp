@@ -12,6 +12,9 @@
 #include <unordered_map>
 #include <algorithm>
 #include <future>
+#include <thread>
+#include <atomic>
+#include <sstream>
 #include <chrono>
 #include <sys/stat.h>
 
@@ -149,6 +152,148 @@ JanusScanResult janus_scan_execute(const JanusScannerConfig &config) {
         if (config.progress_cb) {
             config.progress_cb("Completato", total_scanned_counter, total_scanned_counter, "Nessun file immagine trovato nelle cartelle selezionate.");
         }
+        return result;
+    }
+
+    if (config.mode == "perceptual") {
+        /* PERCEPTUAL (dHash) SCANNING MODE */
+        std::vector<JanusFileInfo> all_images;
+        for (auto &pair : size_groups) {
+            for (auto &info : pair.second) {
+                all_images.push_back(info);
+            }
+        }
+
+        if (all_images.size() < 2) {
+            janus_log("[END] Meno di 2 immagini trovate per la scansione percettiva.");
+            if (config.progress_cb) {
+                config.progress_cb("Completato", result.total_images_found, result.total_images_found, "Analisi completata: meno di 2 immagini.");
+            }
+            return result;
+        }
+
+        if (config.progress_cb) {
+            std::string msg = "Calcolo Hash Percettivo (dHash) per " + std::to_string(all_images.size()) + " foto...";
+            config.progress_cb("Fase 2: Calcolo dHash Percettivo", 0, all_images.size(), msg);
+        }
+
+        /* Multithreaded dHash computation */
+        size_t num_images = all_images.size();
+        last_progress_time = std::chrono::steady_clock::now();
+
+        unsigned int num_threads = std::thread::hardware_concurrency();
+        if (num_threads == 0) num_threads = 4;
+
+        std::vector<std::future<void>> futures;
+        size_t chunk_size = (num_images + num_threads - 1) / num_threads;
+
+        std::atomic<size_t> completed_counter{0};
+
+        for (unsigned int t = 0; t < num_threads; ++t) {
+            size_t start_idx = t * chunk_size;
+            size_t end_idx = std::min(start_idx + chunk_size, num_images);
+            if (start_idx >= end_idx) break;
+
+            futures.push_back(std::async(std::launch::async, [&all_images, start_idx, end_idx, &completed_counter, &config, &last_progress_time, num_images]() {
+                for (size_t i = start_idx; i < end_idx; ++i) {
+                    all_images[i].dhash = janus_compute_dhash(all_images[i].filepath);
+                    size_t c = ++completed_counter;
+                    
+                    auto now = std::chrono::steady_clock::now();
+                    if (std::chrono::duration_cast<std::chrono::milliseconds>(now - last_progress_time).count() >= 50 || c == num_images) {
+                        last_progress_time = now;
+                        if (config.progress_cb) {
+                            config.progress_cb("Fase 2: Calcolo dHash Percettivo", c, num_images, all_images[i].filename);
+                        }
+                    }
+                }
+            }));
+        }
+
+        for (auto &f : futures) f.wait();
+
+        /* Filter out failed/unreadable images */
+        std::vector<JanusFileInfo> valid_images;
+        for (auto &img : all_images) {
+            if (img.dhash != 0) {
+                valid_images.push_back(img);
+            }
+        }
+
+        janus_log("[dHash] Calcolato dHash per " + std::to_string(valid_images.size()) + " foto valide.");
+
+        /* Union-Find (Disjoint Set Union) clustering by Hamming Distance <= config.similarity_threshold */
+        size_t N = valid_images.size();
+        std::vector<int> parent(N);
+        for (size_t i = 0; i < N; ++i) parent[i] = i;
+
+        auto find_set = [&](auto &self, int i) -> int {
+            if (parent[i] == i) return i;
+            return parent[i] = self(self, parent[i]);
+        };
+
+        auto union_sets = [&](int a, int b) {
+            int root_a = find_set(find_set, a);
+            int root_b = find_set(find_set, b);
+            if (root_a != root_b) {
+                parent[root_b] = root_a;
+            }
+        };
+
+        int threshold = config.similarity_threshold;
+        if (threshold < 0) threshold = 0;
+        if (threshold > 64) threshold = 64;
+
+        for (size_t i = 0; i < N; ++i) {
+            for (size_t j = i + 1; j < N; ++j) {
+                int dist = janus_hamming_distance(valid_images[i].dhash, valid_images[j].dhash);
+                if (dist <= threshold) {
+                    union_sets(i, j);
+                }
+            }
+        }
+
+        /* Group files by Union-Find root */
+        std::unordered_map<int, std::vector<JanusFileInfo>> clusters;
+        for (size_t i = 0; i < N; ++i) {
+            int root = find_set(find_set, i);
+            clusters[root].push_back(valid_images[i]);
+        }
+
+        /* Build JanusDuplicateGroups */
+        uint32_t group_id = 1;
+        for (auto &pair : clusters) {
+            if (pair.second.size() > 1) {
+                JanusDuplicateGroup group;
+                group.group_id = group_id++;
+                group.mode = "perceptual";
+                
+                std::stringstream ss;
+                ss << "dHash:0x" << std::hex << pair.second[0].dhash;
+                group.hash_str = ss.str();
+                group.files = pair.second;
+
+                /* Sort files in group so largest/newest or master is first */
+                std::sort(group.files.begin(), group.files.end(), [](const JanusFileInfo &a, const JanusFileInfo &b) {
+                    return a.file_size > b.file_size; // Larger photo (uncompressed) first
+                });
+
+                for (size_t i = 1; i < group.files.size(); i++) {
+                    result.total_wasted_bytes += group.files[i].file_size;
+                }
+
+                compute_group_trash_stats(group);
+                result.groups.push_back(group);
+            }
+        }
+
+        janus_log("[FINISH] Scansione percettiva dHash completata. Gruppi trovati: " + std::to_string(result.groups.size()));
+
+        if (config.progress_cb) {
+            std::string msg = "Analisi percettiva completata. Trovati " + std::to_string(result.groups.size()) + " gruppi duplicati.";
+            config.progress_cb("Completato", N, N, msg);
+        }
+
         return result;
     }
 
