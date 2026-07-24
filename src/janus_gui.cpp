@@ -6,6 +6,7 @@
  */
 
 #include "janus_gui.h"
+#include "janus_flags.h"
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QImageReader>
@@ -487,17 +488,18 @@ LanguageDialogC::LanguageDialogC(QWidget *parent) : QDialog(parent) {
     QLabel *lbl_combo = new QLabel(Janusi18n::tr("MENU_LANGUAGE"), this);
     combo_lang = new QComboBox(this);
     
-    /* 10 Languages with Country Flags (🇬🇧 UK Flag for English) */
-    combo_lang->addItem("🇬🇧 English", (int)JanusLang::English);
-    combo_lang->addItem("🇮🇹 Italiano", (int)JanusLang::Italian);
-    combo_lang->addItem("🇪🇸 Español", (int)JanusLang::Spanish);
-    combo_lang->addItem("🇫🇷 Français", (int)JanusLang::French);
-    combo_lang->addItem("🇩🇪 Deutsch", (int)JanusLang::German);
-    combo_lang->addItem("🇷🇺 Русский", (int)JanusLang::Russian);
-    combo_lang->addItem("🇨🇳 中文", (int)JanusLang::Chinese);
-    combo_lang->addItem("🇯🇵 日本語", (int)JanusLang::Japanese);
-    combo_lang->addItem("🇰🇷 한국어", (int)JanusLang::Korean);
-    combo_lang->addItem("🇸🇦 العربية", (int)JanusLang::Arabic);
+    /* 10 Languages with Native Embedded QIcon Flags (Full Windows & Linux PNG Rendering) */
+    combo_lang->setIconSize(QSize(22, 14));
+    combo_lang->addItem(get_flag_icon("gb"), "English", (int)JanusLang::English);
+    combo_lang->addItem(get_flag_icon("it"), "Italiano", (int)JanusLang::Italian);
+    combo_lang->addItem(get_flag_icon("es"), "Español", (int)JanusLang::Spanish);
+    combo_lang->addItem(get_flag_icon("fr"), "Français", (int)JanusLang::French);
+    combo_lang->addItem(get_flag_icon("de"), "Deutsch", (int)JanusLang::German);
+    combo_lang->addItem(get_flag_icon("ru"), "Русский", (int)JanusLang::Russian);
+    combo_lang->addItem(get_flag_icon("cn"), "中文", (int)JanusLang::Chinese);
+    combo_lang->addItem(get_flag_icon("jp"), "日本語", (int)JanusLang::Japanese);
+    combo_lang->addItem(get_flag_icon("kr"), "한국어", (int)JanusLang::Korean);
+    combo_lang->addItem(get_flag_icon("sa"), "العربية", (int)JanusLang::Arabic);
 
     int cur_idx = combo_lang->findData((int)Janusi18n::current_lang);
     if (cur_idx != -1) combo_lang->setCurrentIndex(cur_idx);

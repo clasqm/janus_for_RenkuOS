@@ -1,4 +1,4 @@
-# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.5.2)
+# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.5.3)
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![Qt6](https://img.shields.io/badge/Qt-6.x-green.svg)](https://www.qt.io/)
@@ -16,12 +16,12 @@
 Pre-compiled, ready-to-run executables are provided directly inside the [`build/`](build/) directory:
 
 - 🪟 **Windows 64-bit Standalone Executable**:  
-  [`build/Janus_v0.5.2_Standalone_Monolithic.exe`](build/Janus_v0.5.2_Standalone_Monolithic.exe)  
+  [`build/Janus_v0.5.3_Standalone_Monolithic.exe`](build/Janus_v0.5.3_Standalone_Monolithic.exe)  
   *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
 
 - 🐧 **Linux 64-bit (CachyOS x86_64)**:  
   [`build/janus_cachyos_x86_64`](build/janus_cachyos_x86_64)  
-  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS with full v0.5.2 i18n & adaptive dark mode support).*
+  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS with full v0.5.3 10-language i18n & embedded HD PNG flags).*
 
 - 🍏 **macOS Support**:  
   *macOS testing is currently underway and native Apple Silicon / Intel builds will be published soon!*
@@ -44,10 +44,10 @@ There are outstanding duplicate finders available today, but **Janus** was built
 
 ---
 
-## 🚀 Key Features (v0.5.2)
+## 🚀 Key Features (v0.5.3)
 
-- 🌐 **Automatic System Language Detection & 10 Languages with Country Flags (i18n)**:
-  - Automatically detects system UI locale (`QLocale::system()`) with built-in translations for **10 languages**:
+- 🌐 **Embedded HD PNG Flag Icons & 10 Languages (i18n)**:
+  - Embeds native pixel PNG flag graphics into C++ byte arrays (`include/janus_flags.h`), bypassing Windows font engine limitations to render **HD color flags on both Windows and Linux**:
     - 🇬🇧 **English** *(Featuring UK flag)*
     - 🇮🇹 **Italiano**
     - 🇪🇸 **Español**
@@ -64,7 +64,7 @@ There are outstanding duplicate finders available today, but **Janus** was built
   - `⚙️ Settings` and `?` (sober circular Help button) are cleanly aligned on the far right of the top menu bar using native Qt `setCornerWidget`.
   - **Dark Mode Compatibility**: Uses Qt native palette text colors without hardcoding dark hex codes, ensuring crisp white text on Dark Theme and dark gray on Light Theme.
   - **Settings (`⚙️ Settings`) -> Language (`🌐 Language...`)**: Language Dialog with `[x] Use System Language` checkbox and flag dropdown. Saved across launches via `QSettings`.
-  - **Help (`?`) -> About Janus (`About Janus`)**: Displays About dialog with App Version (`v0.5.2`), Author (`Leonardo Corato`), Date (`2026-07-24`), License (`MIT`), and repository link.
+  - **Help (`?`) -> About Janus (`About Janus`)**: Displays About dialog with App Version (`v0.5.3`), Author (`Leonardo Corato`), Date (`2026-07-24`), License (`MIT`), and repository link.
 
 - 👑 **Guaranteed Master Card Positioning**:
   - The preferred green **`MASTER`** photo is guaranteed to appear as the **very first card on the left (`Position 0`)**.
@@ -92,7 +92,7 @@ There are outstanding duplicate finders available today, but **Janus** was built
   - Seamlessly handles Windows mapped network drives (`P:\...`), UNC shares (`\\server\share`), and system folders without getting trapped in reparse point loops (`QDir::NoSymLinks`).
 
 - 📦 **1-Click Monolithic Windows Standalone Executable**:
-  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.5.2_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
+  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.5.3_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
 
 ---
 
@@ -124,7 +124,7 @@ make -j$(nproc)
    ```cmd
    windows_installer\build_windows_exe.bat
    ```
-3. The monolithic standalone executable will be created in `dist\Janus_v0.5.2_Standalone_Monolithic.exe`.
+3. The monolithic standalone executable will be created in `dist\Janus_v0.5.3_Standalone_Monolithic.exe`.
 
 ---
 
