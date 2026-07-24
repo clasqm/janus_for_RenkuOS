@@ -234,26 +234,29 @@ DuplicateGroupRowWidgetC::DuplicateGroupRowWidgetC(const JanusDuplicateGroup &gr
 }
 
 void DuplicateGroupRowWidgetC::rebuild_cards() {
-    /* Clear existing card widgets */
-    for (auto *card : card_widgets) {
-        card->deleteLater();
+    /* Clear existing card widgets and layout items */
+    QLayoutItem *child;
+    while ((child = cards_layout->takeAt(0)) != nullptr) {
+        if (child->widget()) {
+            child->widget()->deleteLater();
+        }
+        delete child;
     }
     card_widgets.clear();
 
     std::string master_path = group.master_file().filepath;
 
+    /* Always add Master card (i = 0) FIRST, followed by duplicate cards (i = 1..N) */
     for (size_t i = 0; i < group.files.size(); i++) {
         PhotoCardWidgetC *card = new PhotoCardWidgetC(group.files[i], (i == 0), master_path, i, cards_container);
-        cards_layout->insertWidget(cards_layout->count() - 1, card);
+        cards_layout->addWidget(card);
         card_widgets.push_back(card);
 
         connect(card, &PhotoCardWidgetC::linkClicked, this, &DuplicateGroupRowWidgetC::on_card_link);
         connect(card, &PhotoCardWidgetC::deleteClicked, this, &DuplicateGroupRowWidgetC::on_card_delete);
         connect(card, &PhotoCardWidgetC::makeMasterClicked, this, &DuplicateGroupRowWidgetC::on_card_make_master);
     }
-    if (cards_layout->count() == (int)group.files.size()) {
-        cards_layout->addStretch();
-    }
+    cards_layout->addStretch();
 }
 
 void DuplicateGroupRowWidgetC::on_card_link(size_t index) {
