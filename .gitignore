@@ -1,0 +1,13 @@
+# Build binaries & objects
+janus_c
+*.o
+moc_*.cpp
+
+# Build directories
+build_win64/
+dist/
+scratch/
+
+# Logs
+*.log
+janus_debug.log
