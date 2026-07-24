@@ -1,8 +1,8 @@
 /**
  * @file janus_gui.cpp
- * @brief Native C++/Qt6 Desktop GUI Implementation for Janus (v0.5.0).
- * Full i18n multilingua system (EN, IT, ES, FR, DE) with System Language auto-detection,
- * MenuBar (Settings -> Language, ? -> About dialog), tooltips, and QSettings persistence.
+ * @brief Native C++/Qt6 Desktop GUI Implementation for Janus (v0.5.1).
+ * Features right-aligned MenuBar (Settings ⚙️, Help ❓), country flags (🇬🇧 UK flag for English),
+ * expanded i18n support (EN, IT, ES, FR, DE, RU, ZH, JP, KO, AR), and QSettings persistence.
  */
 
 #include "janus_gui.h"
@@ -37,6 +37,11 @@ JanusLang Janusi18n::get_effective_language() {
             case QLocale::Spanish: return JanusLang::Spanish;
             case QLocale::French: return JanusLang::French;
             case QLocale::German: return JanusLang::German;
+            case QLocale::Russian: return JanusLang::Russian;
+            case QLocale::Chinese: return JanusLang::Chinese;
+            case QLocale::Japanese: return JanusLang::Japanese;
+            case QLocale::Korean: return JanusLang::Korean;
+            case QLocale::Arabic: return JanusLang::Arabic;
             default: return JanusLang::English;
         }
     }
@@ -60,169 +65,325 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::English, "C++ Native Scan Configuration"},
             {JanusLang::Italian, "Configurazione Scansione Nativa C++"},
             {JanusLang::Spanish, "Configuración de Escaneo C++"},
-            {JanusLang::French, "Configuration del Scan C++"},
-            {JanusLang::German, "C++ Scan-Konfiguration"}
+            {JanusLang::French, "Configuration du Scan C++"},
+            {JanusLang::German, "C++ Scan-Konfiguration"},
+            {JanusLang::Russian, "Конфигурация Сканирования C++"},
+            {JanusLang::Chinese, "C++ 原生扫描配置"},
+            {JanusLang::Japanese, "C++ ネイティブスキャン設定"},
+            {JanusLang::Korean, "C++ 네이티브 검사 설정"},
+            {JanusLang::Arabic, "إعدادات فحص C++ المتقدمة"}
         }},
         {"ADD_DIR", {
             {JanusLang::English, "📁 Add Folder..."},
             {JanusLang::Italian, "📁 Aggiungi Cartella..."},
             {JanusLang::Spanish, "📁 Añadir Carpeta..."},
             {JanusLang::French, "📁 Ajouter un Dossier..."},
-            {JanusLang::German, "📁 Ordner Hinzufügen..."}
+            {JanusLang::German, "📁 Ordner Hinzufügen..."},
+            {JanusLang::Russian, "📁 Добавить Папку..."},
+            {JanusLang::Chinese, "📁 添加文件夹..."},
+            {JanusLang::Japanese, "📁 フォルダを追加..."},
+            {JanusLang::Korean, "📁 폴더 추가..."},
+            {JanusLang::Arabic, "📁 إضافة مجلد..."}
         }},
         {"CLEAR_DIRS", {
             {JanusLang::English, "Clear"},
             {JanusLang::Italian, "Pulisci"},
             {JanusLang::Spanish, "Limpiar"},
             {JanusLang::French, "Effacer"},
-            {JanusLang::German, "Bereinigen"}
+            {JanusLang::German, "Bereinigen"},
+            {JanusLang::Russian, "Очистить"},
+            {JanusLang::Chinese, "清除"},
+            {JanusLang::Japanese, "クリア"},
+            {JanusLang::Korean, "지우기"},
+            {JanusLang::Arabic, "مسح"}
         }},
         {"NO_DIR", {
             {JanusLang::English, "No folder selected"},
             {JanusLang::Italian, "Nessuna cartella selezionata"},
             {JanusLang::Spanish, "Ninguna carpeta seleccionada"},
             {JanusLang::French, "Aucun dossier sélectionné"},
-            {JanusLang::German, "Kein Ordner ausgewählt"}
+            {JanusLang::German, "Kein Ordner ausgewählt"},
+            {JanusLang::Russian, "Папка не выбрана"},
+            {JanusLang::Chinese, "未选择文件夹"},
+            {JanusLang::Japanese, "フォルダが選択されていません"},
+            {JanusLang::Korean, "선택된 폴더 없음"},
+            {JanusLang::Arabic, "لم يتم تحديد أي مجلد"}
         }},
         {"MODE_EXACT", {
             {JanusLang::English, "Exact Duplicates (Bit-by-Bit / SHA-256 in C++)"},
             {JanusLang::Italian, "Duplicati Esatti (Bit-per-Bit / SHA-256 in C++)"},
-            {JanusLang::Spanish, "Duplicados Exactos (Bit por Bit / SHA-256 en C++)"},
-            {JanusLang::French, "Doublons Exacts (Bit à Bit / SHA-256 en C++)"},
-            {JanusLang::German, "Exakte Duplikate (Bit-für-Bit / SHA-256 in C++)"}
+            {JanusLang::Spanish, "Duplicados Exactos (Bit por Bit / SHA-256)"},
+            {JanusLang::French, "Doublons Exacts (Bit à Bit / SHA-256)"},
+            {JanusLang::German, "Exakte Duplikate (Bit-für-Bit / SHA-256)"},
+            {JanusLang::Russian, "Точные Дубликаты (Бит-в-Бит / SHA-256)"},
+            {JanusLang::Chinese, "精确重复项 (逐位 / SHA-256)"},
+            {JanusLang::Japanese, "完全重複 (ビット単位 / SHA-256)"},
+            {JanusLang::Korean, "정확한 중복 (비트 단위 / SHA-256)"},
+            {JanusLang::Arabic, "تطابق تام (بت بت / SHA-256)"}
         }},
         {"MODE_PERCEPTUAL", {
             {JanusLang::English, "Visual Duplicates (dHash SIMD - Same photo, different resolution/format)"},
             {JanusLang::Italian, "Duplicati Visivi (dHash SIMD - Stessa foto, diversi formati/risoluzioni)"},
-            {JanusLang::Spanish, "Duplicados Visuales (dHash SIMD - Misma foto, diferente formato)"},
+            {JanusLang::Spanish, "Duplicados Visuales (dHash SIMD - Misma foto, diferente resolución/formato)"},
             {JanusLang::French, "Doublons Visuels (dHash SIMD - Même photo, formats différents)"},
-            {JanusLang::German, "Visuelle Duplikate (dHash SIMD - Gleiches Foto, verschiedene Formate)"}
+            {JanusLang::German, "Visuelle Duplikate (dHash SIMD - Gleiches Foto, verschiedene Auflösungen)"},
+            {JanusLang::Russian, "Визуальные Дубликаты (dHash SIMD - Разные форматы/разрешения)"},
+            {JanusLang::Chinese, "视觉重复项 (dHash SIMD - 同图不同分辨率)"},
+            {JanusLang::Japanese, "似た画像 (dHash SIMD - 解像度・フォーマット違い)"},
+            {JanusLang::Korean, "시각적 중복 (dHash SIMD - 해상도/포맷 차이)"},
+            {JanusLang::Arabic, "تطابق بصري (dHash SIMD - نفس الصورة بجودات مختلفة)"}
         }},
         {"BTN_START", {
             {JanusLang::English, "▶ START SCAN"},
             {JanusLang::Italian, "▶ AVVIA SCANSIONE"},
             {JanusLang::Spanish, "▶ INICIAR ESCANEO"},
             {JanusLang::French, "▶ LANCER LE SCAN"},
-            {JanusLang::German, "▶ SCAN STARTEN"}
+            {JanusLang::German, "▶ SCAN STARTEN"},
+            {JanusLang::Russian, "▶ НАЧАТЬ СКАН"},
+            {JanusLang::Chinese, "▶ 开始扫描"},
+            {JanusLang::Japanese, "▶ スキャン開始"},
+            {JanusLang::Korean, "▶ 검사 시작"},
+            {JanusLang::Arabic, "▶ بدء الفحص"}
         }},
         {"BTN_STOP", {
             {JanusLang::English, "⏹ Cancel"},
             {JanusLang::Italian, "⏹ Annulla"},
             {JanusLang::Spanish, "⏹ Cancelar"},
             {JanusLang::French, "⏹ Annuler"},
-            {JanusLang::German, "⏹ Abbrechen"}
+            {JanusLang::German, "⏹ Abbrechen"},
+            {JanusLang::Russian, "⏹ Отмена"},
+            {JanusLang::Chinese, "⏹ 取消"},
+            {JanusLang::Japanese, "⏹ キャンセル"},
+            {JanusLang::Korean, "⏹ 취소"},
+            {JanusLang::Arabic, "⏹ إلغاء"}
         }},
         {"SMART_SELECT", {
             {JanusLang::English, "🎯 SELECT SAME FILENAME ONLY"},
             {JanusLang::Italian, "🎯 SELEZIONA SOLO STESSO NOME FILE"},
             {JanusLang::Spanish, "🎯 SELECCIONAR SOLO MISMO NOMBRE"},
-            {JanusLang::French, "🎯 SÉLECTIONNER MÊME NOM DE FICHIER"},
-            {JanusLang::German, "🎯 NUR GLEICHEN DATEINAMEN WÄHLEN"}
+            {JanusLang::French, "🎯 SÉLECTIONNER MÊME NOM"},
+            {JanusLang::German, "🎯 NUR GLEICHEN DATEINAMEN WÄHLEN"},
+            {JanusLang::Russian, "🎯 ВЫБРАТЬ ТОЛЬКО С ТЕМ ЖЕ ИМЕНЕМ"},
+            {JanusLang::Chinese, "🎯 仅选择相同文件名"},
+            {JanusLang::Japanese, "🎯 同名ファイルのみ選択"},
+            {JanusLang::Korean, "🎯 동일 파일명만 선택"},
+            {JanusLang::Arabic, "🎯 تحديد نفس اسم الملف فقط"}
         }},
         {"SELECT_ALL", {
             {JanusLang::English, "☑ Select All Duplicates"},
             {JanusLang::Italian, "☑ Seleziona Tutti i Duplicati"},
             {JanusLang::Spanish, "☑ Seleccionar Todos los Duplicados"},
             {JanusLang::French, "☑ Sélectionner Tous les Doublons"},
-            {JanusLang::German, "☑ Alle Duplikate Auswählen"}
+            {JanusLang::German, "☑ Alle Duplikate Auswählen"},
+            {JanusLang::Russian, "☑ Выбрать Все Дубликаты"},
+            {JanusLang::Chinese, "☑ 选择所有重复项"},
+            {JanusLang::Japanese, "☑ すべての重複を選択"},
+            {JanusLang::Korean, "☑ 모든 중복 항목 선택"},
+            {JanusLang::Arabic, "☑ تحديد جميع المكررات"}
         }},
         {"DESELECT_ALL", {
             {JanusLang::English, "☐ Deselect All"},
             {JanusLang::Italian, "☐ Deseleziona Tutti"},
             {JanusLang::Spanish, "☐ Deseleccionar Todo"},
             {JanusLang::French, "☐ Tout Désélectionner"},
-            {JanusLang::German, "☐ Alle Abwählen"}
+            {JanusLang::German, "☐ Alle Abwählen"},
+            {JanusLang::Russian, "☐ Снять Выделение"},
+            {JanusLang::Chinese, "☐ 全不选"},
+            {JanusLang::Japanese, "☐ 全て選択解除"},
+            {JanusLang::Korean, "☐ 모든 선택 해제"},
+            {JanusLang::Arabic, "☐ إلغاء تحديد الكل"}
         }},
         {"LINK_SELECTED", {
             {JanusLang::English, "🔗 Link Selected"},
             {JanusLang::Italian, "🔗 Link a Selezionati"},
             {JanusLang::Spanish, "🔗 Enlazar Seleccionados"},
             {JanusLang::French, "🔗 Lier Sélectionnés"},
-            {JanusLang::German, "🔗 Gewählte Verknüpfen"}
+            {JanusLang::German, "🔗 Gewählte Verknüpfen"},
+            {JanusLang::Russian, "🔗 Связать Выбранное"},
+            {JanusLang::Chinese, "🔗 链接选中项"},
+            {JanusLang::Japanese, "🔗 選択項目をリンク"},
+            {JanusLang::Korean, "🔗 선택 항목 링크"},
+            {JanusLang::Arabic, "🔗 ربط المحدد"}
         }},
         {"DELETE_SELECTED", {
             {JanusLang::English, "🗑️ Delete Selected"},
             {JanusLang::Italian, "🗑️ Elimina Selezionati"},
             {JanusLang::Spanish, "🗑️ Eliminar Seleccionados"},
             {JanusLang::French, "🗑️ Supprimer Sélectionnés"},
-            {JanusLang::German, "🗑️ Gewählte Löschen"}
+            {JanusLang::German, "🗑️ Gewählte Löschen"},
+            {JanusLang::Russian, "🗑️ Удалить Выбранное"},
+            {JanusLang::Chinese, "🗑️ 删除选中项"},
+            {JanusLang::Japanese, "🗑️ 選択項目を削除"},
+            {JanusLang::Korean, "🗑️ 선택 항목 삭제"},
+            {JanusLang::Arabic, "🗑️ حذف المحدد"}
         }},
         {"MENU_SETTINGS", {
             {JanusLang::English, "Settings"},
             {JanusLang::Italian, "Impostazioni"},
             {JanusLang::Spanish, "Configuración"},
             {JanusLang::French, "Paramètres"},
-            {JanusLang::German, "Einstellungen"}
+            {JanusLang::German, "Einstellungen"},
+            {JanusLang::Russian, "Настройки"},
+            {JanusLang::Chinese, "设置"},
+            {JanusLang::Japanese, "設定"},
+            {JanusLang::Korean, "설정"},
+            {JanusLang::Arabic, "الإعدادات"}
         }},
         {"MENU_LANGUAGE", {
             {JanusLang::English, "Language..."},
             {JanusLang::Italian, "Lingua..."},
             {JanusLang::Spanish, "Idioma..."},
             {JanusLang::French, "Langue..."},
-            {JanusLang::German, "Sprache..."}
+            {JanusLang::German, "Sprache..."},
+            {JanusLang::Russian, "Язык..."},
+            {JanusLang::Chinese, "语言..."},
+            {JanusLang::Japanese, "言語..."},
+            {JanusLang::Korean, "언어..."},
+            {JanusLang::Arabic, "اللغة..."}
         }},
         {"MENU_HELP", {
-            {JanusLang::English, "?"},
-            {JanusLang::Italian, "?"},
-            {JanusLang::Spanish, "?"},
-            {JanusLang::French, "?"},
-            {JanusLang::German, "?"}
+            {JanusLang::English, "Help"},
+            {JanusLang::Italian, "Guida"},
+            {JanusLang::Spanish, "Ayuda"},
+            {JanusLang::French, "Aide"},
+            {JanusLang::German, "Hilfe"},
+            {JanusLang::Russian, "Справка"},
+            {JanusLang::Chinese, "帮助"},
+            {JanusLang::Japanese, "ヘルプ"},
+            {JanusLang::Korean, "도움말"},
+            {JanusLang::Arabic, "مساعدة"}
         }},
         {"MENU_ABOUT", {
-            {JanusLang::English, "About Janus..."},
-            {JanusLang::Italian, "Informazioni su Janus..."},
-            {JanusLang::Spanish, "Acerca de Janus..."},
-            {JanusLang::French, "À propos de Janus..."},
-            {JanusLang::German, "Über Janus..."}
+            {JanusLang::English, "About Janus"},
+            {JanusLang::Italian, "Informazioni su Janus"},
+            {JanusLang::Spanish, "Acerca de Janus"},
+            {JanusLang::French, "À propos de Janus"},
+            {JanusLang::German, "Über Janus"},
+            {JanusLang::Russian, "О программе Janus"},
+            {JanusLang::Chinese, "关于 Janus"},
+            {JanusLang::Japanese, "Janus について"},
+            {JanusLang::Korean, "Janus 정보"},
+            {JanusLang::Arabic, "حول Janus"}
+        }},
+        {"USE_SYSTEM_LANG", {
+            {JanusLang::English, "Use System Language"},
+            {JanusLang::Italian, "Usa Lingua di Sistema"},
+            {JanusLang::Spanish, "Usar Idioma del Sistema"},
+            {JanusLang::French, "Utiliser la Langue du Système"},
+            {JanusLang::German, "System-Sprache Verwenden"},
+            {JanusLang::Russian, "Использовать Язык Системы"},
+            {JanusLang::Chinese, "使用系统语言"},
+            {JanusLang::Japanese, "システム言語を使用"},
+            {JanusLang::Korean, "시스템 언어 사용"},
+            {JanusLang::Arabic, "استخدام لغة النظام"}
         }},
         {"BTN_ROW_LINK_ALL", {
             {JanusLang::English, "Create Links for All Duplicates"},
             {JanusLang::Italian, "Crea Link a Tutti i Duplicati"},
             {JanusLang::Spanish, "Crear Enlaces a Todos los Duplicados"},
             {JanusLang::French, "Créer des Liens pour Tous les Doublons"},
-            {JanusLang::German, "Links für Alle Duplikate Erstellen"}
+            {JanusLang::German, "Links für Alle Duplikate Erstellen"},
+            {JanusLang::Russian, "Создать Ссылки для Всех Дубликатов"},
+            {JanusLang::Chinese, "为所有重复项创建链接"},
+            {JanusLang::Japanese, "すべての重複にリンクを作成"},
+            {JanusLang::Korean, "모든 중복 항목에 링크 생성"},
+            {JanusLang::Arabic, "إنشاء روابط لجميع المكررات"}
         }},
         {"BTN_ROW_DEL_ALL", {
             {JanusLang::English, "Delete All Duplicates"},
             {JanusLang::Italian, "Elimina Tutti i Duplicati"},
             {JanusLang::Spanish, "Eliminar Todos los Duplicados"},
             {JanusLang::French, "Supprimer Tous les Doublons"},
-            {JanusLang::German, "Alle Duplikate Löschen"}
+            {JanusLang::German, "Alle Duplikate Löschen"},
+            {JanusLang::Russian, "Удалить Все Дубликаты"},
+            {JanusLang::Chinese, "删除所有重复项"},
+            {JanusLang::Japanese, "すべての重複を削除"},
+            {JanusLang::Korean, "모든 중복 항목 삭제"},
+            {JanusLang::Arabic, "حذف جميع المكررات"}
         }},
         {"BTN_CARD_LINK", {
             {JanusLang::English, "Link"},
             {JanusLang::Italian, "Link"},
             {JanusLang::Spanish, "Enlazar"},
             {JanusLang::French, "Lier"},
-            {JanusLang::German, "Verknüpfen"}
+            {JanusLang::German, "Verknüpfen"},
+            {JanusLang::Russian, "Связать"},
+            {JanusLang::Chinese, "链接"},
+            {JanusLang::Japanese, "リンク"},
+            {JanusLang::Korean, "링크"},
+            {JanusLang::Arabic, "ربط"}
         }},
         {"BTN_CARD_DEL", {
             {JanusLang::English, "Delete"},
             {JanusLang::Italian, "Elimina"},
             {JanusLang::Spanish, "Eliminar"},
             {JanusLang::French, "Supprimer"},
-            {JanusLang::German, "Löschen"}
+            {JanusLang::German, "Löschen"},
+            {JanusLang::Russian, "Удалить"},
+            {JanusLang::Chinese, "删除"},
+            {JanusLang::Japanese, "削除"},
+            {JanusLang::Korean, "삭제"},
+            {JanusLang::Arabic, "حذف"}
         }},
         {"BTN_CARD_MASTER", {
             {JanusLang::English, "Set Master"},
             {JanusLang::Italian, "Imposta Master"},
             {JanusLang::Spanish, "Establecer Master"},
             {JanusLang::French, "Définir Master"},
-            {JanusLang::German, "Als Master Setzen"}
+            {JanusLang::German, "Als Master Setzen"},
+            {JanusLang::Russian, "Сделать Мастером"},
+            {JanusLang::Chinese, "设为主图"},
+            {JanusLang::Japanese, "マスターに設定"},
+            {JanusLang::Korean, "마스터로 설정"},
+            {JanusLang::Arabic, "تعيين كرئيسي"}
         }},
         {"MASTER_FOOTER", {
             {JanusLang::English, "👑 Preferred Master Photo"},
             {JanusLang::Italian, "👑 Foto Master Preferita"},
             {JanusLang::Spanish, "👑 Foto Master Preferida"},
             {JanusLang::French, "👑 Photo Master Préférée"},
-            {JanusLang::German, "👑 Bevorzugtes Master-Foto"}
+            {JanusLang::German, "👑 Bevorzugtes Master-Foto"},
+            {JanusLang::Russian, "👑 Главное Фото"},
+            {JanusLang::Chinese, "👑 推荐主图"},
+            {JanusLang::Japanese, "👑 優先マスター画像"},
+            {JanusLang::Korean, "👑 기본 마스터 사진"},
+            {JanusLang::Arabic, "👑 الصورة الرئيسية"}
+        }},
+        {"HEADER_MASTER", {
+            {JanusLang::English, "👑 MASTER"},
+            {JanusLang::Italian, "👑 MASTER"},
+            {JanusLang::Spanish, "👑 MASTER"},
+            {JanusLang::French, "👑 MASTER"},
+            {JanusLang::German, "👑 MASTER"},
+            {JanusLang::Russian, "👑 МАСТЕР"},
+            {JanusLang::Chinese, "👑 主图"},
+            {JanusLang::Japanese, "👑 マスター"},
+            {JanusLang::Korean, "👑 마스터"},
+            {JanusLang::Arabic, "👑 رئيسي"}
+        }},
+        {"HEADER_DUP", {
+            {JanusLang::English, "📋 DUPLICATE"},
+            {JanusLang::Italian, "📋 DUPLICATO"},
+            {JanusLang::Spanish, "📋 DUPLICADO"},
+            {JanusLang::French, "📋 DOUBLON"},
+            {JanusLang::German, "📋 DUPLIKAT"},
+            {JanusLang::Russian, "📋 ДУБЛИКАТ"},
+            {JanusLang::Chinese, "📋 重复项"},
+            {JanusLang::Japanese, "📋 重複"},
+            {JanusLang::Korean, "📋 중복"},
+            {JanusLang::Arabic, "📋 مكرر"}
         }},
         {"FILTER_GROUP_BOX", {
             {JanusLang::English, "🔍 Smart Selection & Batch Actions"},
             {JanusLang::Italian, "🔍 Selezione Intelligente & Azioni di Massa"},
             {JanusLang::Spanish, "🔍 Selección Inteligente y Acciones Masivas"},
             {JanusLang::French, "🔍 Sélection Intelligente et Actions Groupées"},
-            {JanusLang::German, "🔍 Intelligente Auswahl & Stapelaktionen"}
+            {JanusLang::German, "🔍 Intelligente Auswahl & Stapelaktionen"},
+            {JanusLang::Russian, "🔍 Умный Выбор и Массовые Действия"},
+            {JanusLang::Chinese, "🔍 智能选择与批量操作"},
+            {JanusLang::Japanese, "🔍 スマート選択と一括操作"},
+            {JanusLang::Korean, "🔍 스마트 선택 및 일괄 작업"},
+            {JanusLang::Arabic, "🔍 التحديد الذكي والإجراءات الجماعية"}
         }}
     };
 
@@ -245,35 +406,60 @@ QString Janusi18n::tooltip(const QString &key) {
             {JanusLang::Italian, "Seleziona la cartella da analizzare alla ricerca di foto duplicate"},
             {JanusLang::Spanish, "Seleccionar carpeta de destino para buscar fotos duplicadas"},
             {JanusLang::French, "Sélectionner le dossier cible pour chercher les doublons"},
-            {JanusLang::German, "Zielordner zum Scannen nach duplizierten Fotos auswählen"}
+            {JanusLang::German, "Zielordner zum Scannen nach duplizierten Fotos auswählen"},
+            {JanusLang::Russian, "Выберите папку для поиска дубликатов фотографий"},
+            {JanusLang::Chinese, "选择要扫描重复照片的目标文件夹"},
+            {JanusLang::Japanese, "重複写真を検索する対象フォルダを選択"},
+            {JanusLang::Korean, "중복 사진을 검사할 대상 폴더 선택"},
+            {JanusLang::Arabic, "حدد المجلد المستهدف للفحص عن الصور المكررة"}
         }},
         {"CARD_LINK", {
             {JanusLang::English, "Convert this duplicate file into a hard link pointing to the Master photo"},
             {JanusLang::Italian, "Trasforma questo file duplicato in un Hard Link al file Master"},
             {JanusLang::Spanish, "Convertir este archivo duplicado en un enlace duro a la foto Master"},
             {JanusLang::French, "Convertir ce doublon en lien physique vers la photo Master"},
-            {JanusLang::German, "Dieses Duplikat in einen Hardlink auf das Master-Foto umwandeln"}
+            {JanusLang::German, "Dieses Duplikat in einen Hardlink auf das Master-Foto umwandeln"},
+            {JanusLang::Russian, "Преобразовать дубликат в жесткую ссылку на Главное фото"},
+            {JanusLang::Chinese, "将此重复文件转换为指向主图的硬链接"},
+            {JanusLang::Japanese, "この重複ファイルをマスター画像へのハードリンクに変換"},
+            {JanusLang::Korean, "이 중복 파일을 마스터 사진을 가리키는 하드 링크로 변환"},
+            {JanusLang::Arabic, "تحويل هذا الملف المكرر إلى رابط صلب يشير إلى الصورة الرئيسية"}
         }},
         {"CARD_DEL", {
             {JanusLang::English, "Permanently delete this duplicate photo from disk"},
             {JanusLang::Italian, "Elimina definitivamente questa foto duplicata dal disco"},
             {JanusLang::Spanish, "Eliminar permanentemente esta foto duplicada del disco"},
             {JanusLang::French, "Supprimer définitivement cette photo en double du disque"},
-            {JanusLang::German, "Dieses duplizierte Foto dauerhaft von der Festplatte löschen"}
+            {JanusLang::German, "Dieses duplizierte Foto dauerhaft von der Festplatte löschen"},
+            {JanusLang::Russian, "Навсегда удалить это дубликатное фото с диска"},
+            {JanusLang::Chinese, "从磁盘中永久删除此重复照片"},
+            {JanusLang::Japanese, "この重複写真をディスクから永久に削除"},
+            {JanusLang::Korean, "이 중복 사진을 디스크에서 영구 삭제"},
+            {JanusLang::Arabic, "حذف هذه الصورة المكررة نهائياً من القرص"}
         }},
         {"CARD_MASTER", {
             {JanusLang::English, "Set this photo as the primary Master for this duplicate group"},
             {JanusLang::Italian, "Imposta questa foto come Master primario del gruppo"},
             {JanusLang::Spanish, "Establecer esta foto como Master principal de este grupo"},
             {JanusLang::French, "Définir cette photo comme Master principal du groupe"},
-            {JanusLang::German, "Dieses Foto als primären Master dieser Gruppe festlegen"}
+            {JanusLang::German, "Dieses Foto als primären Master dieser Gruppe festlegen"},
+            {JanusLang::Russian, "Сделать это фото главным для этой группы"},
+            {JanusLang::Chinese, "将此照片设置为该重复组的主图"},
+            {JanusLang::Japanese, "この写真をこの重複グループのメインマスターに設定"},
+            {JanusLang::Korean, "이 사진을 해당 중복 그룹의 기본 마스터로 설정"},
+            {JanusLang::Arabic, "تعيين هذه الصورة كصورة رئيسية لهذه المجموعة المكررة"}
         }},
         {"SMART_SELECT", {
             {JanusLang::English, "Automatically check duplicates sharing the exact same filename as the Master"},
             {JanusLang::Italian, "Seleziona automaticamente i duplicati che condividono lo stesso nome file del Master"},
             {JanusLang::Spanish, "Seleccionar automáticamente duplicados con el mismo nombre que el Master"},
             {JanusLang::French, "Cocher automatiquement les doublons ayant le même nom que le Master"},
-            {JanusLang::German, "Automatisch Duplikate mit demselben Dateinamen wie der Master auswählen"}
+            {JanusLang::German, "Automatisch Duplikate mit demselben Dateinamen wie der Master auswählen"},
+            {JanusLang::Russian, "Автоматически выбрать дубликаты с тем же именем, что и Мастер"},
+            {JanusLang::Chinese, "自动勾选与主图文件名完全相同的重复项"},
+            {JanusLang::Japanese, "マスターと完全一致するファイル名の重複を自動選択"},
+            {JanusLang::Korean, "마스터와 정확히 동일한 파일명을 가진 중복 항목 자동 선택"},
+            {JanusLang::Arabic, "تحديد المكررات التي تشترك في نفس اسم الملف بالضبط تلقائياً"}
         }}
     };
 
@@ -288,10 +474,10 @@ QString Janusi18n::tooltip(const QString &key) {
 /* --- LanguageDialogC --- */
 LanguageDialogC::LanguageDialogC(QWidget *parent) : QDialog(parent) {
     setWindowTitle(Janusi18n::tr("MENU_LANGUAGE"));
-    resize(340, 180);
+    resize(360, 220);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
-    layout->setSpacing(12);
+    layout->setSpacing(14);
 
     chk_use_system = new QCheckBox(Janusi18n::tr("USE_SYSTEM_LANG"), this);
     chk_use_system->setChecked(Janusi18n::use_system_lang);
@@ -300,11 +486,18 @@ LanguageDialogC::LanguageDialogC(QWidget *parent) : QDialog(parent) {
     QHBoxLayout *combo_layout = new QHBoxLayout();
     QLabel *lbl_combo = new QLabel(Janusi18n::tr("MENU_LANGUAGE"), this);
     combo_lang = new QComboBox(this);
-    combo_lang->addItem("English", (int)JanusLang::English);
-    combo_lang->addItem("Italiano", (int)JanusLang::Italian);
-    combo_lang->addItem("Español", (int)JanusLang::Spanish);
-    combo_lang->addItem("Français", (int)JanusLang::French);
-    combo_lang->addItem("Deutsch", (int)JanusLang::German);
+    
+    /* 10 Languages with Country Flags (🇬🇧 UK Flag for English) */
+    combo_lang->addItem("🇬🇧 English", (int)JanusLang::English);
+    combo_lang->addItem("🇮🇹 Italiano", (int)JanusLang::Italian);
+    combo_lang->addItem("🇪🇸 Español", (int)JanusLang::Spanish);
+    combo_lang->addItem("🇫🇷 Français", (int)JanusLang::French);
+    combo_lang->addItem("🇩🇪 Deutsch", (int)JanusLang::German);
+    combo_lang->addItem("🇷🇺 Русский", (int)JanusLang::Russian);
+    combo_lang->addItem("🇨🇳 中文", (int)JanusLang::Chinese);
+    combo_lang->addItem("🇯🇵 日本語", (int)JanusLang::Japanese);
+    combo_lang->addItem("🇰🇷 한국어", (int)JanusLang::Korean);
+    combo_lang->addItem("🇸🇦 العربية", (int)JanusLang::Arabic);
 
     int cur_idx = combo_lang->findData((int)Janusi18n::current_lang);
     if (cur_idx != -1) combo_lang->setCurrentIndex(cur_idx);
@@ -320,7 +513,7 @@ LanguageDialogC::LanguageDialogC(QWidget *parent) : QDialog(parent) {
 
     QHBoxLayout *btn_layout = new QHBoxLayout();
     QPushButton *btn_ok = new QPushButton("OK", this);
-    btn_ok->setStyleSheet("background-color: #0f172a; color: white; font-weight: bold; padding: 6px 16px; border-radius: 6px;");
+    btn_ok->setStyleSheet("background-color: #0f172a; color: white; font-weight: bold; padding: 6px 18px; border-radius: 6px;");
     connect(btn_ok, &QPushButton::clicked, this, &QDialog::accept);
 
     QPushButton *btn_cancel = new QPushButton(Janusi18n::tr("BTN_STOP"), this);
@@ -714,17 +907,41 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     setWindowTitle(QString("Janus C++ Native — Duplicate Photo Finder v%1").arg(JANUS_VERSION));
     resize(1240, 860);
 
-    /* --- MENUBAR RESTORATION & HELP (?) MENU --- */
+    /* --- RIGHT-ALIGNED MENUBAR (Settings ⚙️ and ? Help) --- */
     menu_bar = new QMenuBar(this);
 
-    menu_settings = menu_bar->addMenu(Janusi18n::tr("MENU_SETTINGS"));
-    act_language = menu_settings->addAction(Janusi18n::tr("MENU_LANGUAGE"));
+    QWidget *right_corner_widget = new QWidget(menu_bar);
+    QHBoxLayout *right_layout = new QHBoxLayout(right_corner_widget);
+    right_layout->setContentsMargins(0, 0, 8, 0);
+    right_layout->setSpacing(6);
+
+    btn_menu_settings = new QPushButton("⚙️ " + Janusi18n::tr("MENU_SETTINGS"), right_corner_widget);
+    btn_menu_settings->setFlat(true);
+    btn_menu_settings->setCursor(Qt::PointingHandCursor);
+    btn_menu_settings->setStyleSheet(
+        "QPushButton { border: none; padding: 5px 10px; font-weight: bold; color: #334155; border-radius: 4px; }"
+        "QPushButton:hover { background-color: #e2e8f0; color: #0f172a; }"
+    );
+
+    settings_menu = new QMenu(btn_menu_settings);
+    act_language = settings_menu->addAction("🌐 " + Janusi18n::tr("MENU_LANGUAGE"));
     connect(act_language, &QAction::triggered, this, &MainWindowC::show_language_dialog);
+    btn_menu_settings->setMenu(settings_menu);
 
-    menu_help = menu_bar->addMenu(Janusi18n::tr("MENU_HELP"));
-    act_about = menu_help->addAction(Janusi18n::tr("MENU_ABOUT"));
-    connect(act_about, &QAction::triggered, this, &MainWindowC::show_about_dialog);
+    btn_menu_help = new QPushButton("❓", right_corner_widget);
+    btn_menu_help->setFlat(true);
+    btn_menu_help->setCursor(Qt::PointingHandCursor);
+    btn_menu_help->setToolTip(Janusi18n::tr("MENU_ABOUT"));
+    btn_menu_help->setStyleSheet(
+        "QPushButton { border: none; padding: 5px 12px; font-weight: bold; font-size: 13px; color: #334155; border-radius: 4px; }"
+        "QPushButton:hover { background-color: #e2e8f0; color: #0f172a; }"
+    );
+    connect(btn_menu_help, &QPushButton::clicked, this, &MainWindowC::show_about_dialog);
 
+    right_layout->addWidget(btn_menu_settings);
+    right_layout->addWidget(btn_menu_help);
+
+    menu_bar->setCornerWidget(right_corner_widget, Qt::TopRightCorner);
     setMenuBar(menu_bar);
 
     QWidget *central = new QWidget(this);
@@ -834,7 +1051,7 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
 
     main_layout->addWidget(filter_box);
 
-    /* 4. Report Grid Scroll Area with Scroll Listener for Lazy Thumbnail Loading */
+    /* 4. Report Grid Scroll Area */
     scroll_area = new QScrollArea(this);
     scroll_area->setWidgetResizable(true);
     scroll_area->setFrameShape(QFrame::NoFrame);
@@ -886,10 +1103,9 @@ void MainWindowC::show_about_dialog() {
 }
 
 void MainWindowC::retranslate_ui() {
-    if (menu_settings) menu_settings->setTitle(Janusi18n::tr("MENU_SETTINGS"));
-    if (menu_help) menu_help->setTitle(Janusi18n::tr("MENU_HELP"));
-    if (act_language) act_language->setText(Janusi18n::tr("MENU_LANGUAGE"));
-    if (act_about) act_about->setText(Janusi18n::tr("MENU_ABOUT"));
+    if (btn_menu_settings) btn_menu_settings->setText("⚙️ " + Janusi18n::tr("MENU_SETTINGS"));
+    if (act_language) act_language->setText("🌐 " + Janusi18n::tr("MENU_LANGUAGE"));
+    if (btn_menu_help) btn_menu_help->setToolTip(Janusi18n::tr("MENU_ABOUT"));
 
     if (ctrl_box) ctrl_box->setTitle(Janusi18n::tr("CFG_TITLE"));
     if (btn_add_dir) {

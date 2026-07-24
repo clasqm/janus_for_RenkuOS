@@ -1,49 +1,49 @@
-# Janus Duplicate Photo Finder C++ / Qt6 — Requisiti Tecnico-Funzionali (v0.5.0)
+# Janus Duplicate Photo Finder C++ / Qt6 — Technical & Functional Requirements (v0.5.1)
 
-Questo documento definisce l'architettura desktop nativa a **prestazioni estreme in C++ / Qt6** per **Janus Duplicate Photo Finder**.
-
----
-
-## 1. Obiettivi Principali
-- **Interfaccia Grafica Desktop Nativa Qt6 Multilingua**:
-  - Rilevamento automatico della lingua di sistema (`QLocale::system()`) con fallback a Inglese internazionale.
-  - Traduzione dinamica di tutti i pulsanti, etichette, progress bar, dialoghi e **tooltip**.
-  - Menu Bar con menu **`Impostazioni -> Lingua...`** (con spunta `Lingua di sistema` che disabilita la scelta manuale).
-  - Menu **`? -> Informazioni su Janus`** (About dialog con Versione v0.5.0, Autore Leonardo Corato, Data, Licenza MIT e Link Repository).
-  - Stile visivo curato con schede master in verde (`#22c55e`), schede duplicato in rosso (`#ef4444`), schede selezionate in blu (`#3b82f6`).
-  - Scheda Master verde **sempre in prima posizione a sinistra (`Position 0`)**.
-- **Prestazioni Estreme C++ (Filtro Preventivo sulle Dimensioni & Campionamento 8KB)**:
-  - Raggruppamento preventivo per dimensione file (`std::unordered_map<uint64_t, vector<FileInfo>>`).
-  - **Scarto immediato del 95%+ dei file con dimensione unica SENZA mai aprire il disco o calcolare hash**.
-  - Campionamento veloce primi 8KB prima del calcolo SHA-256 finale.
-  - **Generazione Anteprime On-The-Fly (Lazy Loading)**: Le immagini vengono decodificate da disco esclusivamente per le righe visibili nel viewport di scorrimento, azzerando il consumo di RAM.
-  - **Flusso GUI Zero-Freeze**: Ticker dinamico per la Fase 1 a 20 FPS e avanzamento esplicito righe `Sto generando riga N di Totale (X%)`.
-- **Multipiattaforma Nativa**: Compilabile su Linux, macOS e Windows.
+This document defines the native desktop architecture for **Janus Duplicate Photo Finder** built with high-performance C++20 and Qt6.
 
 ---
 
-## 2. Architettura & Tecnologie
-- **Linguaggio Core**: C++20 / C11
-- **GUI Framework**: **Qt6 (C++ Native)**
-- **Compilazione**: `make` con `-O3 -march=native` e `pkg-config Qt6Widgets`.
+## 1. Main Objectives
+- **Native Multilingual Qt6 Desktop Interface (10 Languages with Country Flags)**:
+  - Automatic system language detection (`QLocale::system()`) with fallback to international English (🇬🇧 UK flag).
+  - Supported languages: 🇬🇧 English, 🇮🇹 Italiano, 🇪🇸 Español, 🇫🇷 Français, 🇩🇪 Deutsch, 🇷🇺 Русский, 🇨🇳 中文, 🇯🇵 日本語, 🇰🇷 한국어, 🇸🇦 العربية.
+  - Right-aligned top MenuBar elements (`Settings ⚙️` and `Help ❓`) positioned using Qt6 `setCornerWidget`.
+  - Language settings dialog with `[x] Use System Language` checkbox (grays out manual dropdown when active).
+  - About dialog showing Version `v0.5.1`, Author `Leonardo Corato`, Date, MIT License, and repository URL.
+  - Dynamic retranslation of all UI buttons, labels, progress bars, dialogs, and **tooltips**.
+- **Extreme C++ Performance (Preventive Size Filtering & 8KB Header Sampling)**:
+  - Groups files by exact file size (`std::unordered_map<uint64_t, vector<FileInfo>>`).
+  - **Filters out >95% of unique files WITHOUT opening disk buffers or calculating heavy hashes**.
+  - Fast 8KB header hash check before calculating full SHA-256 signatures only on surviving duplicate candidates.
+  - **Lazy On-The-Fly Thumbnail Generation**: Image pixels are decoded from disk exclusively when rows enter the visible scroll viewport.
+  - **Zero-Freeze UI**: Live 25ms element counter during Phase 1 directory indexing and explicit row progress streaming.
+- **Cross-Platform**: Compiles natively on Linux, macOS, and Windows.
+
+---
+
+## 2. Architecture & Technologies
+- **Core Language**: C++20 / C11
+- **GUI Framework**: **Qt6 (Native C++)**
+- **Build System**: `make` with `-O3 -march=native` and `pkg-config Qt6Widgets`.
 
 ---
 
 ## 3. 🚨 REGOLA TASSATIVA SUL VERSIONAMENTO (MANDATORY VERSIONING RULE)
-- **Incremento Obbligatorio ad ogni Rilascio**: Ogni volta che vengono apportate modifiche funzionali, ottimizzazioni di performance o fix significativi, la versione del progetto **DEVE essere incrementata** (es. `0.4.1` -> `0.5.0`).
-- **Sincronizzazione Obbligatoria su Tutti i File**: La versione deve essere aggiornata in modo coordinato su:
-  1. `include/janus.h`: `#define JANUS_VERSION "0.5.0"`
-  2. `CMakeLists.txt`: `project(JanusC VERSION 0.5.0 LANGUAGES CXX)`
-  3. `windows_installer/build_windows_exe.bat`: cartella `Janus_v0.5.0_Win64`, file `Janus_v0.5.0_Standalone_Monolithic.exe`, `%TEMP%\JanusPhotoFinder_v050`.
-  4. `windows_installer/README_WINDOWS.md`: intestazione e changelog.
-  5. `REQUIREMENTS.md`: intestazione e registro cronologico.
+- **Mandatory Version Increment**: Every functional update or optimization **MUST increment the project version** (e.g. `0.5.0` -> `0.5.1`).
+- **Coordinated Version Synchronization**: Updated across:
+  1. `include/janus.h`: `#define JANUS_VERSION "0.5.1"`
+  2. `CMakeLists.txt`: `project(JanusC VERSION 0.5.1 LANGUAGES CXX)`
+  3. `windows_installer/build_windows_exe.bat`: `Janus_v0.5.1_Win64`, `Janus_v0.5.1_Standalone_Monolithic.exe`, `%TEMP%\JanusPhotoFinder_v051`.
+  4. `windows_installer/README_WINDOWS.md`: header and changelog.
+  5. `REQUIREMENTS.md`: header and version log.
 
 ---
 
-## 4. Cronologia delle Versioni
-- **2026-07-24 (v0.5.0 C++ Qt6)**: 
-  - Supporto Multilingua automatico (System Language detection: EN, IT, ES, FR, DE) con traduzione completa dei tooltip.
-  - Menu Bar con `Impostazioni -> Lingua...` (spunta `Lingua di Sistema`) e menu `? -> Informazioni su Janus` (About dialog).
-  - Persistenza della lingua scelta tramite `QSettings`.
-- **2026-07-24 (v0.4.1 C++ Qt6)**: Fix posizionamento scheda Master verde (garantita al primo posto a sinistra), ripristino percorsi file e bottoni per scheda.
-- **2026-07-24 (v0.4.0 C++ Qt6)**: Generazione anteprime On-The-Fly (Lazy Loading) al passaggio dello scroll.
+## 4. Version History
+- **2026-07-24 (v0.5.1 C++ Qt6)**: 
+  - Added 10 languages with country flags (🇬🇧 UK flag for English, 🇮🇹, 🇪🇸, 🇫🇷, 🇩🇪, 🇷🇺, 🇨🇳, 🇯🇵, 🇰🇷, 🇸🇦).
+  - Right-aligned MenuBar controls (`Settings ⚙️` and `Help ❓`) using Qt `setCornerWidget`.
+  - Converted all internal helper scripts from Italian to English.
+- **2026-07-24 (v0.5.0 C++ Qt6)**: Initial multilingual system, MenuBar, Settings/About dialogs.
+- **2026-07-24 (v0.4.1 C++ Qt6)**: Green Master photo card layout ordering fix.

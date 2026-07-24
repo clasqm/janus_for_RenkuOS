@@ -1,8 +1,8 @@
 /**
  * @file janus_gui.h
- * @brief Native C++/Qt6 Desktop GUI Header for Janus Duplicate Photo Finder (v0.5.0).
- * Features automatic System Language detection, Multilingual UI with tooltips (EN, IT, ES, FR, DE),
- * MenuBar (Settings -> Language, ? -> About dialog), and QSettings persistence.
+ * @brief Native C++/Qt6 Desktop GUI Header for Janus Duplicate Photo Finder (v0.5.1).
+ * Features right-aligned MenuBar (Settings ⚙️, Help ❓), dynamic country flags (🇬🇧 UK flag for English),
+ * expanded i18n support (EN, IT, ES, FR, DE, RU, ZH, JP, KO, AR), and QSettings persistence.
  */
 
 #ifndef JANUS_GUI_H
@@ -41,11 +41,16 @@
 
 enum class JanusLang {
     System,
-    English,
-    Italian,
-    Spanish,
-    French,
-    German
+    English,   // 🇬🇧 UK Flag
+    Italian,   // 🇮🇹
+    Spanish,   // 🇪🇸
+    French,    // 🇫🇷
+    German,    // 🇩🇪
+    Russian,   // 🇷🇺
+    Chinese,   // 🇨🇳
+    Japanese,  // 🇯🇵
+    Korean,    // 🇰🇷
+    Arabic     // 🇸🇦
 };
 
 class Janusi18n {
@@ -175,10 +180,10 @@ private:
     QTimer *ui_timer = nullptr;
 
     QMenuBar *menu_bar = nullptr;
-    QMenu *menu_settings = nullptr;
-    QMenu *menu_help = nullptr;
+    QPushButton *btn_menu_settings = nullptr;
+    QPushButton *btn_menu_help = nullptr;
+    QMenu *settings_menu = nullptr;
     QAction *act_language = nullptr;
-    QAction *act_about = nullptr;
 
     QGroupBox *ctrl_box;
     QLabel *lbl_directories;
