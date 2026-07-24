@@ -12,7 +12,7 @@
 #include <memory>
 #include <cstdint>
 
-#define JANUS_VERSION "0.5.8"
+#define JANUS_VERSION "0.5.9"
 #define JANUS_AUTHOR "Leonardo Corato (VDP Group)"
 
 extern std::string g_log_file_path;

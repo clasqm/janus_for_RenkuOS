@@ -1229,19 +1229,24 @@ void MainWindowC::show_about_dialog() {
     QString about_html = QString(
         "<h2>Janus Duplicate Photo Finder C++</h2>"
         "<p><b>Version:</b> v%1</p>"
-        "<p><b>Author:</b> Leonardo Corato (<a href=\"https://www.vdp.it\">VDP Group</a>)</p>"
+        "<p><b>Author:</b> %2</p>"
         "<p><b>Date:</b> 2026-07-24</p>"
         "<p><b>License:</b> MIT License</p>"
         "<p><b>Repository:</b> <a href=\"https://codeberg.org/leocorx/janus\">https://codeberg.org/leocorx/janus</a></p>"
         "<hr>"
         "<p>High-performance native C++20 / Qt6 duplicate photo finder featuring multi-stage 8KB header sampling, "
         "lazy on-the-fly thumbnail rendering, and 1-click NTFS/ext4 hard linking.</p>"
-    ).arg(JANUS_VERSION).arg(JANUS_AUTHOR);
+    ).arg(JANUS_VERSION).arg("Leonardo Corato (<a href=\"https://www.vdp.it\">VDP Group</a>)");
 
     QMessageBox::about(this, Janusi18n::tr("MENU_ABOUT"), about_html);
 }
 
 void MainWindowC::retranslate_ui() {
+    setWindowTitle(QString("Janus C++ Native — Duplicate Photo Finder v%1").arg(JANUS_VERSION));
+    if (lbl_stats && (lbl_stats->text().startsWith("Janus C++") || lbl_stats->text().isEmpty())) {
+        lbl_stats->setText(QString("Janus C++ v%1 — Ready.").arg(JANUS_VERSION));
+    }
+
     if (btn_menu_settings) btn_menu_settings->setText("⚙️ " + Janusi18n::tr("MENU_SETTINGS"));
     if (act_language) act_language->setText("🌐 " + Janusi18n::tr("MENU_LANGUAGE"));
     if (btn_menu_help) btn_menu_help->setToolTip(Janusi18n::tr("MENU_ABOUT"));

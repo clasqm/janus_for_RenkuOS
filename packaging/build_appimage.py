@@ -8,7 +8,7 @@ import sys
 import shutil
 import subprocess
 
-VERSION = "0.5.8"
+VERSION = "0.5.9"
 SRC_BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BUILD_DIR = os.path.join(SRC_BASE, "build")
 BINARY_PATH = os.path.join(BUILD_DIR, "janus_cachyos_x86_64")

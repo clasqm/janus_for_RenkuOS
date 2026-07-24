@@ -1,5 +1,5 @@
 Name:           janus
-Version:        0.5.8
+Version:        0.5.9
 Release:        1%{?dist}
 Summary:        High-Performance Native C++20 / Qt6 Duplicate Photo Finder
 License:        MIT

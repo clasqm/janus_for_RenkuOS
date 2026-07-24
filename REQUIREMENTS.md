@@ -1,4 +1,4 @@
-# Janus Duplicate Photo Finder C++ / Qt6 — Technical & Functional Requirements (v0.5.8)
+# Janus Duplicate Photo Finder C++ / Qt6 — Technical & Functional Requirements (v0.5.9)
 
 This document defines the native desktop architecture for **Janus Duplicate Photo Finder** built with high-performance C++20 and Qt6.
 
@@ -16,7 +16,7 @@ This document defines the native desktop architecture for **Janus Duplicate Phot
   - Right-aligned top MenuBar elements (`Settings ⚙️` and `Help ?`) styled for full dark mode / light mode compatibility using Qt dynamic palettes.
   - Sober circular help button (`❓`) with subtle rounded borders.
   - Language settings dialog with `[x] Use System Language` checkbox (grays out manual dropdown when active).
-  - About dialog showing Version `v0.5.8`, Author `Leonardo Corato (VDP Group)`, Date, MIT License, and repository URL.
+  - About dialog showing Version `v0.5.9`, Author `Leonardo Corato (VDP Group)`, Date, MIT License, and repository URL.
   - Dynamic retranslation of all UI buttons, labels, progress bars, dialogs, and **tooltips**.
 - **Extreme C++ Performance (Preventive Size Filtering & 8KB Header Sampling)**:
   - Groups files by exact file size (`std::unordered_map<uint64_t, vector<FileInfo>>`).
@@ -35,14 +35,18 @@ This document defines the native desktop architecture for **Janus Duplicate Phot
 
 ---
 
-## 3. 🚨 REGOLA TASSATIVA SUL VERSIONAMENTO (MANDATORY VERSIONING RULE)
-- **Mandatory Version Increment**: Every functional update or optimization **MUST increment the project version** (e.g. `0.5.0` -> `0.5.1`).
-- **Coordinated Version Synchronization**: Updated across:
-  1. `include/janus.h`: `#define JANUS_VERSION "0.5.1"`
-  2. `CMakeLists.txt`: `project(JanusC VERSION 0.5.1 LANGUAGES CXX)`
-  3. `windows_installer/build_windows_exe.bat`: `Janus_v0.5.1_Win64`, `Janus_v0.5.1_Standalone_Monolithic.exe`, `%TEMP%\JanusPhotoFinder_v051`.
-  4. `windows_installer/README_WINDOWS.md`: header and changelog.
-  5. `REQUIREMENTS.md`: header and version log.
+## 3. 🚨 REGOLA TASSATIVA SUL VERSIONAMENTO (MANDATORY VERSIONING CHECKLIST)
+- **Mandatory Version Increment**: Every functional update, bug fix, or optimization **MUST increment the project version** (e.g. `0.5.8` -> `0.5.9`).
+- **CRITICAL: Coordinated Version Synchronization**: You MUST update the version string across ALL of the following target files simultaneously:
+  1. `include/janus.h`: `#define JANUS_VERSION "0.5.9"`
+  2. `CMakeLists.txt`: `project(Janus VERSION 0.5.9 LANGUAGES C CXX)`
+  3. ⚠️ **`windows_installer/build_windows_exe.bat`**: **MUST UPDATE ALL OCCURRENCES OF VERSION STRING** (TITLE, `Janus_v0.5.9_Win64`, `Janus_v0.5.9_Standalone_Monolithic.exe`, debug launcher, C# launcher).
+  4. `packaging/build_packages.py`: `VERSION = "0.5.9"`
+  5. `packaging/build_appimage.py`: `VERSION = "0.5.9"`
+  6. `packaging/deb/DEBIAN/control`: `Version: 0.5.9`
+  7. `packaging/rpm/janus.spec`: `Version: 0.5.9`
+  8. `scratch/remote_build_ts1.py` & `scratch/force_clean_ts1.py`: version string constants.
+  9. `README.md` & `REQUIREMENTS.md`: header and pre-compiled package download links.
 
 ---
 

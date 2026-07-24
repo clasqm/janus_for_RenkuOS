@@ -1,16 +1,16 @@
 @echo off
-TITLE Janus C++ / Qt6 - Windows Single File Monolithic Compiler v0.5.8
+TITLE Janus C++ / Qt6 - Windows Single File Monolithic Compiler v0.5.9
 COLOR 0A
 echo ======================================================================
 echo           JANUS DUPLICATE PHOTO FINDER C++ / QT6 (WIN64)
-echo           Compiling Single File Monolithic .EXE v0.5.8
+echo           Compiling Single File Monolithic .EXE v0.5.9
 echo ======================================================================
 echo.
 
 set "BUILD_DIR=%~dp0..\build_win64"
-set "DIST_DIR=%~dp0..\dist\Janus_v0.5.8_Win64"
+set "DIST_DIR=%~dp0..\dist\Janus_v0.5.9_Win64"
 set "SRC_DIR=%~dp0.."
-set "FINAL_EXE=%~dp0..\dist\Janus_v0.5.8_Standalone_Monolithic.exe"
+set "FINAL_EXE=%~dp0..\dist\Janus_v0.5.9_Standalone_Monolithic.exe"
 
 REM PATH configuration for MSYS2 and Qt6
 set "PATH=C:\msys64\mingw64\bin;C:\msys64\mingw64\libexec\qt6;C:\msys64\mingw64\share\qt6\bin;C:\msys64\usr\bin;%PATH%"
@@ -57,7 +57,7 @@ echo [5/7] Archiving application data for monolithic bundle...
 set "APP_ZIP=%BUILD_DIR%\app.zip"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -Path '%DIST_DIR%\*' -DestinationPath '%APP_ZIP%' -Force"
 
-echo [6/7] Compiling C# Monolithic Launcher v0.5.8 (Instant Startup ^<50ms)...
+echo [6/7] Compiling C# Monolithic Launcher v0.5.9 (Instant Startup ^<50ms)...
 echo using System;> "%BUILD_DIR%\SingleFileApp.cs"
 echo using System.IO;>> "%BUILD_DIR%\SingleFileApp.cs"
 echo using System.IO.Compression;>> "%BUILD_DIR%\SingleFileApp.cs"
