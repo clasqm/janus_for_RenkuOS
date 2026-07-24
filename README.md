@@ -7,6 +7,8 @@
 
 **Janus** is an ultra-fast, lightweight native C++20 / Qt6 desktop application designed for scanning, visually comparing, deduplicating, and hard-linking duplicate photos across Linux and Windows systems with minimal memory usage and zero user interface lag.
 
+![Janus GUI Interface](screenshot/example.png)
+
 ---
 
 ## 📦 Pre-compiled Binaries (Ready-to-Use)
