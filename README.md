@@ -1,4 +1,4 @@
-# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.4.0)
+# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.4.1)
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![Qt6](https://img.shields.io/badge/Qt-6.x-green.svg)](https://www.qt.io/)
@@ -14,7 +14,7 @@
 Pre-compiled, ready-to-run executables are provided directly inside the [`build/`](build/) directory:
 
 - 🪟 **Windows 64-bit Standalone Executable**:  
-  [`build/Janus_v0.4.0_Standalone_Monolithic.exe`](build/Janus_v0.4.0_Standalone_Monolithic.exe)  
+  [`build/Janus_v0.4.1_Standalone_Monolithic.exe`](build/Janus_v0.4.1_Standalone_Monolithic.exe)  
   *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
 
 - 🐧 **Linux 64-bit (CachyOS x86_64)**:  
@@ -42,7 +42,15 @@ There are outstanding duplicate finders available today, but **Janus** was built
 
 ---
 
-## 🚀 Key Features
+## 🚀 Key Features (v0.4.1)
+
+- 👑 **Guaranteed Master Card Positioning**:
+  - The preferred green **`MASTER`** photo is guaranteed to appear as the **very first card on the left (`Position 0`)**.
+  - Clicking **`Imposta Master`** on any duplicate photo instantly promotes it as the new group Master and moves its green card to position 0.
+
+- 📂 **Full Filepath Display & Per-Card Action Buttons**:
+  - Full target file path displayed underneath each thumbnail with word wrap and hover tooltip.
+  - Dedicated **`Link`** (blue), **`Elimina`** (red), and **`Imposta Master`** (gray) buttons per photo card, alongside group action header buttons (**`Crea Link a Tutti i Duplicati`**, **`Elimina Tutti i Duplicati`**).
 
 - ⚡ **Multi-Stage 8KB Header Sampling + SHA-256 Engine**:
   - Groups files by exact file size (`std::unordered_map<uint64_t, vector<FileInfo>>`).
@@ -62,7 +70,7 @@ There are outstanding duplicate finders available today, but **Janus** was built
   - Seamlessly handles Windows mapped network drives (`P:\...`), UNC shares (`\\server\share`), and system folders without getting trapped in reparse point loops (`QDir::NoSymLinks`).
 
 - 📦 **1-Click Monolithic Windows Standalone Executable**:
-  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.4.0_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
+  - Includes `build_windows_exe.bat` which packages Qt6 DLLs and dependencies into a single, self-extracting `.exe` (`Janus_v0.4.1_Standalone_Monolithic.exe`) featuring instant startup (<50ms) and custom dual-lens application icons.
 
 ---
 
@@ -94,7 +102,7 @@ make -j$(nproc)
    ```cmd
    windows_installer\build_windows_exe.bat
    ```
-3. The monolithic standalone executable will be created in `dist\Janus_v0.4.0_Standalone_Monolithic.exe`.
+3. The monolithic standalone executable will be created in `dist\Janus_v0.4.1_Standalone_Monolithic.exe`.
 
 ---
 

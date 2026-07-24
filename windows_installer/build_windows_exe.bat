@@ -1,16 +1,16 @@
 @echo off
-TITLE Janus C++ / Qt6 - Windows Single File Monolithic Compiler v0.4.0
+TITLE Janus C++ / Qt6 - Windows Single File Monolithic Compiler v0.4.1
 COLOR 0A
 echo ======================================================================
 echo           JANUS DUPLICATE PHOTO FINDER C++ / QT6 (WIN64)
-echo           Compilazione Eseguibile Singolo Monolitico .EXE v0.4.0
+echo           Compilazione Eseguibile Singolo Monolitico .EXE v0.4.1
 echo ======================================================================
 echo.
 
 set "BUILD_DIR=%~dp0..\build_win64"
-set "DIST_DIR=%~dp0..\dist\Janus_v0.4.0_Win64"
+set "DIST_DIR=%~dp0..\dist\Janus_v0.4.1_Win64"
 set "SRC_DIR=%~dp0.."
-set "FINAL_EXE=%~dp0..\dist\Janus_v0.4.0_Standalone_Monolithic.exe"
+set "FINAL_EXE=%~dp0..\dist\Janus_v0.4.1_Standalone_Monolithic.exe"
 
 REM Configurazione esaustiva del PATH per MSYS2 e Qt6
 set "PATH=C:\msys64\mingw64\bin;C:\msys64\mingw64\libexec\qt6;C:\msys64\mingw64\share\qt6\bin;C:\msys64\usr\bin;%PATH%"
@@ -57,7 +57,7 @@ echo [5/7] Archiviazione dei dati applicazione per il bundle monolitico...
 set "APP_ZIP=%BUILD_DIR%\app.zip"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -Path '%DIST_DIR%\*' -DestinationPath '%APP_ZIP%' -Force"
 
-echo [6/7] Compilazione del Launcher C# Monolitico v0.4.0 (Avvio Istantaneo in ^<50ms)...
+echo [6/7] Compilazione del Launcher C# Monolitico v0.4.1 (Avvio Istantaneo in ^<50ms)...
 echo using System;> "%BUILD_DIR%\SingleFileApp.cs"
 echo using System.IO;>> "%BUILD_DIR%\SingleFileApp.cs"
 echo using System.IO.Compression;>> "%BUILD_DIR%\SingleFileApp.cs"
@@ -66,7 +66,7 @@ echo using System.Reflection;>> "%BUILD_DIR%\SingleFileApp.cs"
 echo class SingleFileApp {>> "%BUILD_DIR%\SingleFileApp.cs"
 echo     [STAThread]>> "%BUILD_DIR%\SingleFileApp.cs"
 echo     static void Main(string[] args) {>> "%BUILD_DIR%\SingleFileApp.cs"
-echo         string tempDir = Path.Combine(Path.GetTempPath(), "JanusPhotoFinder_v040");>> "%BUILD_DIR%\SingleFileApp.cs"
+echo         string tempDir = Path.Combine(Path.GetTempPath(), "JanusPhotoFinder_v041");>> "%BUILD_DIR%\SingleFileApp.cs"
 echo         string targetExe = Path.Combine(tempDir, "janus_win64.exe");>> "%BUILD_DIR%\SingleFileApp.cs"
 echo         if (!File.Exists(targetExe)) {>> "%BUILD_DIR%\SingleFileApp.cs"
 echo             try { Directory.CreateDirectory(tempDir); } catch {}>> "%BUILD_DIR%\SingleFileApp.cs"
@@ -95,13 +95,13 @@ if not exist "%FINAL_EXE%" goto BUILD_ERROR
 echo [7/7] Creazione dello script di avvio debug monolitico 1-Click...
 (
 echo @echo off
-echo start "" "%%~dp0Janus_v0.4.0_Standalone_Monolithic.exe" -l
+echo start "" "%%~dp0Janus_v0.4.1_Standalone_Monolithic.exe" -l
 ) > "%SRC_DIR%\dist\Avvia_Janus_Con_Log.bat"
 
 echo.
 echo ======================================================================
-echo [OK] ESEGUIBILE MONOLITICO v0.4.0 CREATO CON SUCCESSO!
-echo [OK] File Singolo .EXE v0.4.0 pronto:
+echo [OK] ESEGUIBILE MONOLITICO v0.4.1 CREATO CON SUCCESSO!
+echo [OK] File Singolo .EXE v0.4.1 pronto:
 echo      %FINAL_EXE%
 echo [OK] Script di Avvio con Log:
 echo      %SRC_DIR%\dist\Avvia_Janus_Con_Log.bat
