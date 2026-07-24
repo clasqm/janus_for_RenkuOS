@@ -197,6 +197,7 @@ private:
     QLabel *lbl_threshold_title;
     QLabel *lbl_threshold_val;
     QSlider *slider_threshold;
+    QCheckBox *chk_color_strict;
     QPushButton *btn_start;
     QPushButton *btn_stop;
     QProgressBar *progress_bar;

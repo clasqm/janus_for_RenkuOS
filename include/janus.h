@@ -12,7 +12,7 @@
 #include <memory>
 #include <cstdint>
 
-#define JANUS_VERSION "0.5.7"
+#define JANUS_VERSION "0.5.8"
 #define JANUS_AUTHOR "Leonardo Corato (VDP Group)"
 
 extern std::string g_log_file_path;
@@ -27,6 +27,7 @@ struct JanusFileInfo {
     uint32_t active_in_group = 1;
     uint32_t trash_count = 0;
     uint64_t dhash = 0;
+    bool is_monochrome = false;
     std::string sha256;
     int width = 0;
     int height = 0;

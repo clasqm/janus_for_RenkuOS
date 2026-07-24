@@ -15,6 +15,7 @@ struct JanusScannerConfig {
     std::vector<std::string> directories;
     std::string mode = "exact"; // "exact" or "perceptual"
     int similarity_threshold = 4;
+    bool strict_color_match = false;
     JanusProgressCallback progress_cb;
     bool enable_logging = false;
 };

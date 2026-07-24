@@ -196,7 +196,7 @@ JanusScanResult janus_scan_execute(const JanusScannerConfig &config) {
 
             futures.push_back(std::async(std::launch::async, [&all_images, start_idx, end_idx, &completed_counter, &config, &last_progress_time, num_images]() {
                 for (size_t i = start_idx; i < end_idx; ++i) {
-                    all_images[i].dhash = janus_compute_dhash(all_images[i].filepath);
+                    janus_compute_dhash_and_color(all_images[i].filepath, all_images[i].dhash, all_images[i].is_monochrome);
                     size_t c = ++completed_counter;
                     
                     auto now = std::chrono::steady_clock::now();
@@ -246,6 +246,9 @@ JanusScanResult janus_scan_execute(const JanusScannerConfig &config) {
 
         for (size_t i = 0; i < N; ++i) {
             for (size_t j = i + 1; j < N; ++j) {
+                if (config.strict_color_match && (valid_images[i].is_monochrome != valid_images[j].is_monochrome)) {
+                    continue; // Do not pair B&W with Color photos when strict_color_match is enabled
+                }
                 int dist = janus_hamming_distance(valid_images[i].dhash, valid_images[j].dhash);
                 if (dist <= threshold) {
                     union_sets(i, j);

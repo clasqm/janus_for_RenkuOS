@@ -10,6 +10,7 @@
 
 std::string janus_compute_sha256(const std::string &filepath);
 uint64_t janus_compute_dhash(const std::string &filepath);
+bool janus_compute_dhash_and_color(const std::string &filepath, uint64_t &out_dhash, bool &out_is_monochrome);
 
 static inline int janus_hamming_distance(uint64_t hash1, uint64_t hash2) {
 #if defined(__GNUC__) || defined(__clang__)

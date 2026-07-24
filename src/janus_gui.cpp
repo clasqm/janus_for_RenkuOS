@@ -165,6 +165,20 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Romanian, "Toleranță Similaritate (Distanță Biti dHash):"},
             {JanusLang::Portuguese, "Tolerância de Similaridade (Distância de Bits dHash):"}
         }},
+        {"COLOR_STRICT_TITLE", {
+            {JanusLang::English, "Distinguish Black & White / Color"},
+            {JanusLang::Italian, "Distingui foto in Bianco/Nero e Colori"},
+            {JanusLang::Spanish, "Diferenciar fotos en blanco/negro y color"},
+            {JanusLang::French, "Distinguer photos Noir&Blanc et Couleur"},
+            {JanusLang::German, "Schwarz-Weiß und Farbfotos unterscheiden"},
+            {JanusLang::Russian, "Различать ч/б и цветные фотографии"},
+            {JanusLang::Chinese, "区分黑白与彩色照片"},
+            {JanusLang::Japanese, "白黒写真とカラー写真を区別する"},
+            {JanusLang::Korean, "흑백 사진과 컬러 사진 구분"},
+            {JanusLang::Arabic, "التمييز بين الصور الأبيض/الأسود والملونة"},
+            {JanusLang::Romanian, "Distingeți fotografiile Alb/Negru și Color"},
+            {JanusLang::Portuguese, "Diferenciar fotos em Preto/Branco e Coloridas"}
+        }},
         {"BTN_START", {
             {JanusLang::English, "▶ START SCAN"},
             {JanusLang::Italian, "▶ AVVIA SCANSIONE"},
@@ -1088,15 +1102,22 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
 
     connect(slider_threshold, &QSlider::valueChanged, this, update_threshold_label);
 
+    chk_color_strict = new QCheckBox(Janusi18n::tr("COLOR_STRICT_TITLE"), this);
+    chk_color_strict->setStyleSheet("color: #475569; font-weight: bold; margin-left: 20px;");
+    chk_color_strict->setEnabled(false);
+    chk_color_strict->setToolTip("When checked, prevents grouping Black & White / Grayscale photos together with Color photos");
+
     connect(rad_perceptual, &QRadioButton::toggled, this, [this](bool checked) {
         if (lbl_threshold_title) lbl_threshold_title->setEnabled(checked);
         if (slider_threshold) slider_threshold->setEnabled(checked);
         if (lbl_threshold_val) lbl_threshold_val->setEnabled(checked);
+        if (chk_color_strict) chk_color_strict->setEnabled(checked);
     });
 
     threshold_layout->addWidget(lbl_threshold_title);
     threshold_layout->addWidget(slider_threshold);
     threshold_layout->addWidget(lbl_threshold_val);
+    threshold_layout->addWidget(chk_color_strict);
     threshold_layout->addStretch();
     ctrl_layout->addLayout(threshold_layout);
 
@@ -1236,6 +1257,7 @@ void MainWindowC::retranslate_ui() {
     if (rad_exact) rad_exact->setText(Janusi18n::tr("MODE_EXACT"));
     if (rad_perceptual) rad_perceptual->setText(Janusi18n::tr("MODE_PERCEPTUAL"));
     if (lbl_threshold_title) lbl_threshold_title->setText(Janusi18n::tr("THRESHOLD_TITLE"));
+    if (chk_color_strict) chk_color_strict->setText(Janusi18n::tr("COLOR_STRICT_TITLE"));
     if (btn_start) btn_start->setText(Janusi18n::tr("BTN_START"));
     if (btn_stop) btn_stop->setText(Janusi18n::tr("BTN_STOP"));
 
@@ -1297,6 +1319,7 @@ void MainWindowC::start_scan() {
     scan_thread->config.directories = selected_dirs;
     scan_thread->config.mode = rad_exact->isChecked() ? "exact" : "perceptual";
     scan_thread->config.similarity_threshold = slider_threshold ? slider_threshold->value() : 4;
+    scan_thread->config.strict_color_match = chk_color_strict ? chk_color_strict->isChecked() : false;
 
     connect(scan_thread, &ScanWorkerThread::progressUpdated, this, [this](QString phase, int cur, int tot, QString msg) {
         if (tot == 0) {
