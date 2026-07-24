@@ -87,7 +87,7 @@ def main():
     local_base = "/home/leo/src/c/janus"
     remote_base = "src\\janus"
 
-    print(f"[*] Uploading fresh Janus v0.5.8 files to {server_share}\\{remote_base}...")
+    print(f"[*] Uploading fresh Janus v0.5.9 files to {server_share}\\{remote_base}...")
     uploaded_count = 0
 
     for root, dirs, files in os.walk(local_base):

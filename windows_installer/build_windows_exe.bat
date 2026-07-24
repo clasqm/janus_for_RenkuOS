@@ -95,13 +95,13 @@ if not exist "%FINAL_EXE%" goto BUILD_ERROR
 echo [7/7] Creating 1-Click debug launcher script...
 (
 echo @echo off
-echo start "" "%%~dp0Janus_v0.5.8_Standalone_Monolithic.exe" -l
+echo start "" "%%~dp0Janus_v0.5.9_Standalone_Monolithic.exe" -l
 ) > "%SRC_DIR%\dist\Run_Janus_With_Log.bat"
 
 echo.
 echo ======================================================================
-echo [OK] MONOLITHIC EXECUTABLE v0.5.8 CREATED SUCCESSFULLY!
-echo [OK] Single File .EXE v0.5.8 ready:
+echo [OK] MONOLITHIC EXECUTABLE v0.5.9 CREATED SUCCESSFULLY!
+echo [OK] Single File .EXE v0.5.9 ready:
 echo      %FINAL_EXE%
 echo [OK] Log Launcher Script:
 echo      %SRC_DIR%\dist\Run_Janus_With_Log.bat

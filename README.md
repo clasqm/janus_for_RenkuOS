@@ -1,4 +1,4 @@
-# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.5.8)
+# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.5.9)
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![Qt6](https://img.shields.io/badge/Qt-6.x-green.svg)](https://www.qt.io/)
