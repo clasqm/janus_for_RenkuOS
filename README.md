@@ -1,4 +1,4 @@
-# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.5.5)
+# Janus — High-Performance Native C++20 / Qt6 Duplicate Photo Finder ⚡ (v0.5.6)
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![Qt6](https://img.shields.io/badge/Qt-6.x-green.svg)](https://www.qt.io/)
@@ -16,12 +16,12 @@
 Pre-compiled, ready-to-run executables are provided directly inside the [`build/`](build/) directory:
 
 - 🪟 **Windows 64-bit Standalone Executable**:  
-  [`build/Janus_v0.5.5_Standalone_Monolithic.exe`](build/Janus_v0.5.5_Standalone_Monolithic.exe)  
+  [`build/Janus_v0.5.6_Standalone_Monolithic.exe`](build/Janus_v0.5.6_Standalone_Monolithic.exe)  
   *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
 
 - 🐧 **Linux 64-bit (CachyOS x86_64)**:  
   [`build/janus_cachyos_x86_64`](build/janus_cachyos_x86_64)  
-  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS with full v0.5.5 12-language i18n support).*
+  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS with full v0.5.6 12-language i18n support).*
 
 - 🍏 **macOS Support**:  
   *macOS testing is currently underway and native Apple Silicon / Intel builds will be published soon!*
@@ -44,7 +44,11 @@ There are outstanding duplicate finders available today, but **Janus** was built
 
 ---
 
-## 🚀 Key Features (v0.5.5)
+## 🚀 Key Features (v0.5.6)
+
+- 🎚️ **Interactive Similarity Tolerance Slider (dHash Bit Distance)**:
+  - Adjust perceptual similarity matching dynamically from **`0` (Exact Bit Hash / Ultra Strict)** to **`15` (High Tolerance / Loose)** with default optimal setting **`4` (Standard Recommended)**.
+  - Fully integrated with responsive state toggling (active during Perceptual mode, greyed out during Exact mode) and dynamic localized descriptions across all 12 languages.
 
 - 🌐 **Embedded HD PNG Flag Icons & 12 Languages (i18n)**:
   - Embeds native pixel PNG flag graphics into C++ byte arrays (`include/janus_flags.h`), bypassing Windows font engine limitations to render **HD color flags on both Windows and Linux**:

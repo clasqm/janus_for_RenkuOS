@@ -194,6 +194,8 @@ private:
     QPushButton *btn_clear_dirs;
     QRadioButton *rad_exact;
     QRadioButton *rad_perceptual;
+    QLabel *lbl_threshold_title;
+    QLabel *lbl_threshold_val;
     QSlider *slider_threshold;
     QPushButton *btn_start;
     QPushButton *btn_stop;

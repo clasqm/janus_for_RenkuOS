@@ -151,6 +151,20 @@ QString Janusi18n::tr(const QString &key) {
             {JanusLang::Romanian, "Duplicate Vizuale (dHash SIMD - Aceeași poză, rezoluții diferite)"},
             {JanusLang::Portuguese, "Duplicadas Visuais (dHash SIMD - Mesma foto, resoluções diferentes)"}
         }},
+        {"THRESHOLD_TITLE", {
+            {JanusLang::English, "Similarity Tolerance (dHash Bit Distance):"},
+            {JanusLang::Italian, "Tolleranza Similarità (Distanza Bit dHash):"},
+            {JanusLang::Spanish, "Tolerancia de Similitud (Distancia de Bits dHash):"},
+            {JanusLang::French, "Tolérance de Similarité (Distance de Bits dHash) :"},
+            {JanusLang::German, "Ähnlichkeitstoleranz (dHash-Bitabstand):"},
+            {JanusLang::Russian, "Порог Сходства (Битовое Расстояние dHash):"},
+            {JanusLang::Chinese, "相似度容差 (dHash 比特距离):"},
+            {JanusLang::Japanese, "類似度の許容値 (dHash ビット距離):"},
+            {JanusLang::Korean, "유사도 허용 오차 (dHash 비트 거리):"},
+            {JanusLang::Arabic, "نسبة التسامح في التشابه (مسافة بتات dHash):"},
+            {JanusLang::Romanian, "Toleranță Similaritate (Distanță Biti dHash):"},
+            {JanusLang::Portuguese, "Tolerância de Similaridade (Distância de Bits dHash):"}
+        }},
         {"BTN_START", {
             {JanusLang::English, "▶ START SCAN"},
             {JanusLang::Italian, "▶ AVVIA SCANSIONE"},
@@ -1046,6 +1060,46 @@ MainWindowC::MainWindowC(const QString &log_path, QWidget *parent)
     mode_layout->addStretch();
     ctrl_layout->addLayout(mode_layout);
 
+    /* Perceptual Similarity Threshold Slider (0 to 15) */
+    QHBoxLayout *threshold_layout = new QHBoxLayout();
+    lbl_threshold_title = new QLabel(Janusi18n::tr("THRESHOLD_TITLE"), this);
+    lbl_threshold_title->setStyleSheet("color: #475569; font-weight: bold; margin-left: 20px;");
+    lbl_threshold_title->setEnabled(false);
+
+    slider_threshold = new QSlider(Qt::Horizontal, this);
+    slider_threshold->setRange(0, 15);
+    slider_threshold->setValue(4);
+    slider_threshold->setFixedWidth(180);
+    slider_threshold->setEnabled(false);
+    slider_threshold->setToolTip("Bit distance threshold for dHash (0=Strict, 4=Default Standard, 10=High Tolerance)");
+
+    lbl_threshold_val = new QLabel("4 (Standard / Default)", this);
+    lbl_threshold_val->setStyleSheet("color: #2563eb; font-weight: bold;");
+    lbl_threshold_val->setEnabled(false);
+
+    auto update_threshold_label = [this](int val) {
+        QString desc;
+        if (val == 0) desc = "0 (Exact Hash / Ultra Strict)";
+        else if (val <= 4) desc = QString("%1 (Standard / Recommended)").arg(val);
+        else if (val <= 8) desc = QString("%1 (Medium Tolerance)").arg(val);
+        else desc = QString("%1 (High Tolerance)").arg(val);
+        lbl_threshold_val->setText(desc);
+    };
+
+    connect(slider_threshold, &QSlider::valueChanged, this, update_threshold_label);
+
+    connect(rad_perceptual, &QRadioButton::toggled, this, [this](bool checked) {
+        if (lbl_threshold_title) lbl_threshold_title->setEnabled(checked);
+        if (slider_threshold) slider_threshold->setEnabled(checked);
+        if (lbl_threshold_val) lbl_threshold_val->setEnabled(checked);
+    });
+
+    threshold_layout->addWidget(lbl_threshold_title);
+    threshold_layout->addWidget(slider_threshold);
+    threshold_layout->addWidget(lbl_threshold_val);
+    threshold_layout->addStretch();
+    ctrl_layout->addLayout(threshold_layout);
+
     /* Start / Stop Buttons */
     QHBoxLayout *action_layout = new QHBoxLayout();
     btn_start = new QPushButton(Janusi18n::tr("BTN_START"), this);
@@ -1181,6 +1235,7 @@ void MainWindowC::retranslate_ui() {
 
     if (rad_exact) rad_exact->setText(Janusi18n::tr("MODE_EXACT"));
     if (rad_perceptual) rad_perceptual->setText(Janusi18n::tr("MODE_PERCEPTUAL"));
+    if (lbl_threshold_title) lbl_threshold_title->setText(Janusi18n::tr("THRESHOLD_TITLE"));
     if (btn_start) btn_start->setText(Janusi18n::tr("BTN_START"));
     if (btn_stop) btn_stop->setText(Janusi18n::tr("BTN_STOP"));
 
@@ -1241,6 +1296,7 @@ void MainWindowC::start_scan() {
     scan_thread = new ScanWorkerThread();
     scan_thread->config.directories = selected_dirs;
     scan_thread->config.mode = rad_exact->isChecked() ? "exact" : "perceptual";
+    scan_thread->config.similarity_threshold = slider_threshold ? slider_threshold->value() : 4;
 
     connect(scan_thread, &ScanWorkerThread::progressUpdated, this, [this](QString phase, int cur, int tot, QString msg) {
         if (tot == 0) {
