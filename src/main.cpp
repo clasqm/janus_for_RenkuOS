@@ -34,7 +34,7 @@ void janus_log(const std::string &msg) {
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setApplicationName("Janus Duplicate Photo Finder C++");
-    app.setOrganizationName("Antigravity");
+    app.setOrganizationName("LeonardoCorato");
 
     QFont font("Segoe UI", 10);
     app.setFont(font);

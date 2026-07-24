@@ -13,7 +13,7 @@
 #include <cstdint>
 
 #define JANUS_VERSION "0.4.0"
-#define JANUS_AUTHOR "Antigravity Team"
+#define JANUS_AUTHOR "Leonardo Corato"
 
 extern std::string g_log_file_path;
 void janus_log(const std::string &msg);

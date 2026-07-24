@@ -2,10 +2,27 @@
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://en.cppreference.com/w/cpp/20)
 [![Qt6](https://img.shields.io/badge/Qt-6.x-green.svg)](https://www.qt.io/)
-[![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg)](#building--compilation)
+[![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey.svg)](#-pre-compiled-binaries-ready-to-use)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Janus** is a ultra-fast, lightweight native C++20 / Qt6 desktop application designed for scanning, visually comparing, deduplicating, and hard-linking duplicate photos across Linux and Windows systems with minimal memory usage and zero user interface lag.
+**Janus** is an ultra-fast, lightweight native C++20 / Qt6 desktop application designed for scanning, visually comparing, deduplicating, and hard-linking duplicate photos across Linux and Windows systems with minimal memory usage and zero user interface lag.
+
+---
+
+## 📦 Pre-compiled Binaries (Ready-to-Use)
+
+Pre-compiled, ready-to-run executables are provided directly inside the [`build/`](build/) directory:
+
+- 🪟 **Windows 64-bit Standalone Executable**:  
+  [`build/Janus_v0.4.0_Standalone_Monolithic.exe`](build/Janus_v0.4.0_Standalone_Monolithic.exe)  
+  *(Single 1-file executable bundled with Qt6 runtime. Instant startup <50ms without installation).*
+
+- 🐧 **Linux 64-bit (CachyOS x86_64)**:  
+  [`build/janus_cachyos_x86_64`](build/janus_cachyos_x86_64)  
+  *(Native x86_64 binary compiled with GCC -O3 -march=native on CachyOS).*
+
+- 🍏 **macOS Support**:  
+  *macOS testing is currently underway and native Apple Silicon / Intel builds will be published soon!*
 
 ---
 
@@ -56,7 +73,7 @@ There are outstanding duplicate finders available today, but **Janus** was built
 - **Qt6 Development Libraries** (`Qt6Widgets`, `Qt6Gui`, `Qt6Core`)
 - **Make** or **CMake** (>= 3.16)
 
-### 🐧 Linux (Ubuntu / Debian / Arch / Fedora)
+### 🐧 Linux (Ubuntu / Debian / Arch / CachyOS / Fedora)
 
 ```bash
 # Clone the repository
@@ -95,4 +112,4 @@ Janus can also be launched with debug logging enabled:
 
 Distributed under the **MIT License**. See `LICENSE` for details.
 
-Developed with ❤️ by **Leonardo Corato** & the **Antigravity Team**.
+Developed with ❤️ by **Leonardo Corato**.
